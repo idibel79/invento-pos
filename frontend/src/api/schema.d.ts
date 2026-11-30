@@ -1392,9 +1392,6 @@ export interface components {
             pin?: string | null;
             seuilsRemise: components["schemas"]["SeuilsRemiseDto"];
         };
-        ValidationVersementCommande: {
-            tiroir?: number | null;
-        };
         VersementDto: {
             /** Format: int64 */
             id: number;
@@ -1405,6 +1402,8 @@ export interface components {
             tpe: number | null;
             /** @description Part sortie du tiroir du caissier ou entrée dedans (le reste : son compte) */
             tiroir: number;
+            /** @description Virement caisse : vers le tiroir de la caisse ouverte du caissier (sinon, son compte) */
+            versTiroir: boolean;
             /** @enum {string} */
             statut: "EN_TRANSIT" | "VALIDE" | "REFUSE" | "ANNULE";
             versLaPrincipale: boolean;
@@ -1420,12 +1419,14 @@ export interface components {
             traiteLe: string | null;
         };
         RefusCommande: {
-            motif: string;
+            motif?: string | null;
         };
         VersementCaissierCommande: {
             /** Format: int64 */
             utilisateurId: number;
             montant: number;
+            /** @enum {string} */
+            destination: "CAISSE" | "COMPTE";
             motif?: string | null;
             /** Format: uuid */
             cle?: string | null;
@@ -1705,6 +1706,8 @@ export interface components {
             statut: "EN_TRANSIT" | "VALIDE" | "REFUSE" | "ANNULE" | null;
             autoValide: boolean;
             cloture: boolean;
+            /** @description Virement caisse (vers le tiroir du caissier) plutôt que virement compte */
+            versTiroir: boolean;
             motif: string | null;
             /** @description Qui a validé, refusé ou annulé le versement */
             traitePar: string | null;
@@ -2443,11 +2446,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ValidationVersementCommande"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

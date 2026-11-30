@@ -8,6 +8,7 @@ import java.util.List;
 import ma.invento.pos.identite.application.UtilisateurConnecte;
 import ma.invento.pos.shared.api.PageResponse;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.ComptesDto;
+import ma.invento.pos.tresorerie.api.TresorerieDtos.DestinationVersement;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.OperationCommande;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.ReceptionCommande;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.VersementCaissierCommande;
@@ -89,6 +90,7 @@ class CaissePrincipaleController {
                 commande.utilisateurId(),
                 commande.montant(),
                 commande.motif(),
+                commande.destination() == DestinationVersement.CAISSE,
                 commande.cle(),
                 UtilisateurConnecte.depuis(jwt).id());
     }

@@ -19,6 +19,9 @@ export type StatutJournal = "EN_TRANSIT" | "VALIDE" | "AUTO_VALIDE" | "REFUSE" |
 /** Colonne Type du journal, vue du compte consulté. */
 export type TypeJournal = "VENTES" | "DETTE" | "CREDIT" | "VERSEMENT";
 
+/** Destination d'un versement de la caisse principale à un caissier, choisie par l'admin. */
+export type DestinationVersement = "CAISSE" | "COMPTE";
+
 export interface FiltreJournal {
   jour?: string;
   caisseId?: number;
@@ -66,17 +69,12 @@ export function useVerserALaPrincipale() {
   });
 }
 
-/** Confirmation de réception ; {@code tiroir} : part mise dans le tiroir quand la caisse est ouverte. */
+/** Confirmation de réception : l'argent va là où l'émetteur l'a envoyé (tiroir ou compte). */
 export function useValiderVersement() {
   const apres = useApresOperation();
   return useMutation({
-    mutationFn: ({ id, tiroir }: { id: number; tiroir?: number }) =>
-      appel(
-        api.POST("/api/v1/tresorerie/versements/{id}/validation", {
-          params: { path: { id } },
-          body: { tiroir: tiroir ?? null },
-        }),
-      ),
+    mutationFn: (id: number) =>
+      appel(api.POST("/api/v1/tresorerie/versements/{id}/validation", { params: { path: { id } } })),
     onSettled: apres,
   });
 }
@@ -84,7 +82,7 @@ export function useValiderVersement() {
 export function useRefuserVersement() {
   const apres = useApresOperation();
   return useMutation({
-    mutationFn: ({ id, motif }: { id: number; motif: string }) =>
+    mutationFn: ({ id, motif }: { id: number; motif?: string }) =>
       appel(
         api.POST("/api/v1/tresorerie/versements/{id}/refus", { params: { path: { id } }, body: { motif } }),
       ),
@@ -167,7 +165,7 @@ export function useRetirer() {
 export function useVerserAuCaissier() {
   const apres = useApresOperation();
   return useMutation({
-    mutationFn: (corps: Operation & { utilisateurId: number }) =>
+    mutationFn: (corps: Operation & { utilisateurId: number; destination: DestinationVersement }) =>
       appel(api.POST("/api/v1/tresorerie/principale/versements", { body: corps })),
     onSuccess: apres,
   });

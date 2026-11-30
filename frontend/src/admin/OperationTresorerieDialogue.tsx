@@ -10,11 +10,17 @@ import {
   useAlimenter,
   useRetirer,
   useVerserAuCaissier,
+  type DestinationVersement,
 } from "../tresorerie/requetes";
 import { Dialogue } from "../ui/Dialogue";
 import { dh, lireMontant } from "../ui/format";
 
 export type TypeOperation = "alimenter" | "retirer" | "verser" | "ajuster";
+
+const DESTINATIONS: { valeur: DestinationVersement; titre: string; aide: string }[] = [
+  { valeur: "CAISSE", titre: "Virement caisse", aide: "" },
+  { valeur: "COMPTE", titre: "Virement compte", aide: "Ajouté au solde dû du caissier" },
+];
 
 const TEXTES: Record<
   TypeOperation,
@@ -36,7 +42,7 @@ const TEXTES: Record<
     titre: "Verser à un caissier",
     bouton: "Verser",
     motifObligatoire: false,
-    aide: "Débité de la caisse principale tout de suite, crédité au caissier quand il confirme l'avoir reçu.",
+    aide: "Débité de la caisse principale tout de suite, crédité au caissier quand il confirme l'avoir reçu (il peut aussi le refuser).",
   },
   ajuster: {
     titre: "Ajuster le solde (passage en perte)",
@@ -90,13 +96,24 @@ export function OperationTresorerieDialogue({
   const mutation = { alimenter, retirer, verser, ajuster }[type];
   const utilisateurChoisi = useWatch({ control, name: "utilisateurId" });
   const choisi = caissiers.find((c) => String(c.utilisateurId) === utilisateurChoisi);
+  // Virement caisse : seulement vers une caisse ouverte ; un choix devenu impossible est oublié.
+  const caisseOuverte = choisi?.sessionOuverteCaisse ?? null;
+  const [choixDestination, setChoixDestination] = useState<DestinationVersement | null>(null);
+  const destination = choixDestination === "CAISSE" && !caisseOuverte ? null : choixDestination;
+  const [destinationManquante, setDestinationManquante] = useState(false);
 
   const envoyer = handleSubmit((champs) => {
     const corps = { montant: lireMontant(champs.montant) ?? 0, motif: champs.motif || undefined, cle };
     const options = { onSuccess: onFermer };
     if (type === "alimenter") alimenter.mutate(corps, options);
     if (type === "retirer") retirer.mutate(corps, options);
-    if (type === "verser") verser.mutate({ ...corps, utilisateurId: Number(champs.utilisateurId) }, options);
+    if (type === "verser") {
+      if (destination === null) {
+        setDestinationManquante(true);
+        return;
+      }
+      verser.mutate({ ...corps, utilisateurId: Number(champs.utilisateurId), destination }, options);
+    }
     if (type === "ajuster")
       ajuster.mutate({ ...corps, utilisateurId: Number(champs.utilisateurId) }, options);
   });
@@ -120,6 +137,47 @@ export function OperationTresorerieDialogue({
             </select>
             {errors.utilisateurId && <span className="erreur-champ">{errors.utilisateurId.message}</span>}
           </label>
+        )}
+        {type === "verser" && (
+          <fieldset className="a-valider-choix">
+            <legend>Type de virement</legend>
+            <div className="a-valider-options a-valider-options-2">
+              {DESTINATIONS.map((d) => {
+                const impossible = d.valeur === "CAISSE" && !caisseOuverte;
+                const classes = ["a-valider-option"];
+                if (destination === d.valeur) classes.push("choisie");
+                if (impossible) classes.push("grisee");
+                return (
+                  <label key={d.valeur} className={classes.join(" ")}>
+                    <span className="a-valider-option-titre">
+                      <input
+                        type="radio"
+                        name="destination-virement"
+                        value={d.valeur}
+                        checked={destination === d.valeur}
+                        disabled={impossible}
+                        onChange={() => {
+                          setChoixDestination(d.valeur);
+                          setDestinationManquante(false);
+                        }}
+                      />
+                      {d.titre}
+                    </span>
+                    <span className="a-valider-option-aide">
+                      {d.valeur === "CAISSE"
+                        ? caisseOuverte
+                          ? `Dans le tiroir de « ${caisseOuverte} », compté à la clôture`
+                          : choisi
+                            ? "Caisse clôturée ou pas encore ouverte"
+                            : "Choisissez d'abord un caissier"
+                        : d.aide}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {destinationManquante && <span className="erreur-champ">Choisissez le type de virement</span>}
+          </fieldset>
         )}
         <label className="champ">
           <span className="libelle">Montant (DH)</span>
