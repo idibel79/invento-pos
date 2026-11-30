@@ -26,7 +26,8 @@ public class VersementsJdbc {
 
     /**
      * Versement avec le titulaire des deux comptes ; {@code caissierId} est l'utilisateur du côté
-     * caissier, {@code versLaPrincipale} le sens.
+     * caissier, {@code versLaPrincipale} le sens. {@code versTiroir} : virement de la caisse principale vers
+     * le tiroir de la session {@code sessionReceptionId} (sinon, vers le compte du caissier).
      */
     public record Versement(
             long id,
@@ -44,6 +45,7 @@ public class VersementsJdbc {
             Long sessionReceptionId,
             BigDecimal tiroirEspeces,
             BigDecimal tiroirTpe,
+            boolean versTiroir,
             boolean cloture,
             boolean autoValide,
             long creePar,
@@ -58,8 +60,10 @@ public class VersementsJdbc {
             BigDecimal montantTpe,
             String motif,
             Long sessionEmissionId,
+            Long sessionReceptionId,
             BigDecimal tiroirEspeces,
             BigDecimal tiroirTpe,
+            boolean versTiroir,
             boolean cloture,
             UUID cle,
             long creePar,
@@ -81,7 +85,7 @@ public class VersementsJdbc {
         this.selection = "select v.id, v.emetteur_id, v.recepteur_id, r.type = 'PRINCIPALE' as vers_principale,"
                 + " u.id as caissier_id, trim(u.prenom || ' ' || u.nom) as caissier, v.montant,"
                 + " v.montant_especes, v.montant_tpe, v.statut, v.motif,"
-                + " v.session_emission_id, v.session_reception_id, v.tiroir_especes, v.tiroir_tpe, v.cloture, v.auto_valide, v.cree_par, v.cree_le,"
+                + " v.session_emission_id, v.session_reception_id, v.tiroir_especes, v.tiroir_tpe, v.vers_tiroir, v.cloture, v.auto_valide, v.cree_par, v.cree_le,"
                 + " v.traite_le"
                 + " from " + s + "versement v"
                 + " join " + s + "compte_tresorerie e on e.id = v.emetteur_id"
@@ -92,9 +96,10 @@ public class VersementsJdbc {
     public long inserer(NouveauVersement v) {
         return jdbc.queryForObject(
                 "insert into " + s + "versement (emetteur_id, recepteur_id, montant, montant_especes, montant_tpe,"
-                        + " statut, motif, session_emission_id, tiroir_especes, tiroir_tpe, cloture, cle_idempotence,"
-                        + " cree_par, cree_le) values (:emetteur, :recepteur, :montant, :especes, :tpe, 'EN_TRANSIT',"
-                        + " :motif, :session, :tiroirEspeces, :tiroirTpe, :cloture, :cle, :creePar, :creeLe)"
+                        + " statut, motif, session_emission_id, session_reception_id, tiroir_especes, tiroir_tpe,"
+                        + " vers_tiroir, cloture, cle_idempotence, cree_par, cree_le) values (:emetteur, :recepteur,"
+                        + " :montant, :especes, :tpe, 'EN_TRANSIT', :motif, :session, :sessionReception,"
+                        + " :tiroirEspeces, :tiroirTpe, :versTiroir, :cloture, :cle, :creePar, :creeLe)"
                         + " returning id",
                 new MapSqlParameterSource("emetteur", v.emetteurId())
                         .addValue("recepteur", v.recepteurId())
@@ -103,8 +108,10 @@ public class VersementsJdbc {
                         .addValue("tpe", v.montantTpe())
                         .addValue("motif", v.motif())
                         .addValue("session", v.sessionEmissionId())
+                        .addValue("sessionReception", v.sessionReceptionId())
                         .addValue("tiroirEspeces", v.tiroirEspeces())
                         .addValue("tiroirTpe", v.tiroirTpe())
+                        .addValue("versTiroir", v.versTiroir())
                         .addValue("cloture", v.cloture())
                         .addValue("cle", v.cle())
                         .addValue("creePar", v.creePar())
@@ -125,31 +132,16 @@ public class VersementsJdbc {
         return premier(selection + " where v.cle_idempotence = :cle", new MapSqlParameterSource("cle", cle));
     }
 
-    /**
-     * Passe un versement en transit à son statut final ; faux s'il a déjà été traité entre-temps.
-     * {@code sessionReception} : session ouverte du caissier qui reçoit l'argent, dont {@code tiroir} entre dans son
-     * tiroir (le reste va sur son compte).
-     */
-    public boolean traiter(
-            long id,
-            StatutVersement statut,
-            String motif,
-            boolean autoValide,
-            Long sessionReception,
-            BigDecimal tiroir,
-            long par,
-            Instant le) {
+    /** Passe un versement en transit à son statut final ; faux s'il a déjà été traité entre-temps. */
+    public boolean traiter(long id, StatutVersement statut, String motif, boolean autoValide, long par, Instant le) {
         return jdbc.update(
                         "update " + s + "versement set statut = :statut, motif = coalesce(:motif, motif),"
-                                + " auto_valide = :auto, session_reception_id = :session,"
-                                + " tiroir_especes = coalesce(:tiroir, tiroir_especes), traite_par = :par,"
-                                + " traite_le = :le where id = :id and statut = 'EN_TRANSIT'",
+                                + " auto_valide = :auto, traite_par = :par, traite_le = :le"
+                                + " where id = :id and statut = 'EN_TRANSIT'",
                         new MapSqlParameterSource("id", id)
                                 .addValue("statut", statut.name())
                                 .addValue("motif", motif)
                                 .addValue("auto", autoValide)
-                                .addValue("session", sessionReception)
-                                .addValue("tiroir", tiroir)
                                 .addValue("par", par)
                                 .addValue("le", Timestamp.from(le)))
                 == 1;
@@ -170,6 +162,15 @@ public class VersementsJdbc {
                         + " and (v.cree_le >= :depuis or v.statut = 'EN_TRANSIT')"
                         + " order by v.cree_le desc, v.id desc",
                 new MapSqlParameterSource("c", compteId).addValue("depuis", Timestamp.from(depuis)),
+                (r, i) -> versVersement(r));
+    }
+
+    /** Virements caisse encore en transit vers le tiroir d'une session, verrouillés (clôture). */
+    public List<Versement> versTiroirEnTransitPourMaj(long sessionId) {
+        return jdbc.query(
+                selection + " where v.session_reception_id = :s and v.vers_tiroir and v.statut = 'EN_TRANSIT'"
+                        + " order by v.id for update of v",
+                new MapSqlParameterSource("s", sessionId),
                 (r, i) -> versVersement(r));
     }
 
@@ -276,6 +277,7 @@ public class VersementsJdbc {
                 r.getObject("session_reception_id", Long.class),
                 r.getBigDecimal("tiroir_especes"),
                 r.getBigDecimal("tiroir_tpe"),
+                r.getBoolean("vers_tiroir"),
                 r.getBoolean("cloture"),
                 r.getBoolean("auto_valide"),
                 r.getLong("cree_par"),

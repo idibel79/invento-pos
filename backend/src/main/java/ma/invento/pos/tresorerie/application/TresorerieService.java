@@ -122,6 +122,7 @@ public class TresorerieService implements ComptesCaissiers {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void cloturer(SessionCaisse session, BigDecimal ventes, long auteurId) {
+        annulerVirementsCaisse(session, auteurId);
         Compte compte = comptes.caissierOuCree(session.getCaissierId());
         BigDecimal credit = ComptageTiroir.creditCloture(ventes, session.getEcart());
         if (credit.signum() > 0) comptes.crediter(compte.id(), credit);
@@ -141,6 +142,7 @@ public class TresorerieService implements ComptesCaissiers {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void cloturerDOffice(SessionCaisse session, BigDecimal ventes, long adminId) {
+        annulerVirementsCaisse(session, adminId);
         Compte compte = comptes.caissierOuCree(session.getCaissierId());
         if (ventes.signum() > 0) comptes.crediter(compte.id(), ventes);
         journaliser(
@@ -182,13 +184,29 @@ public class TresorerieService implements ComptesCaissiers {
                     null,
                     null,
                     session,
+                    null,
                     true,
                     BigDecimal.ZERO,
                     null,
                     adminId,
                     BigDecimal.ZERO,
                     BigDecimal.ZERO);
-            valider(versement, adminId, false, null);
+            valider(versement, adminId, false);
+        }
+    }
+
+    /**
+     * À la clôture, un virement caisse encore en attente ne peut plus entrer dans le tiroir : il est annulé et
+     * l'argent revient à la caisse principale.
+     */
+    private void annulerVirementsCaisse(SessionCaisse session, long auteurId) {
+        for (Versement versement : versements.versTiroirEnTransitPourMaj(session.getId())) {
+            rendre(
+                    versement,
+                    StatutVersement.ANNULE,
+                    "Caisse clôturée avant la confirmation",
+                    auteurId,
+                    TypeOperation.VERSEMENT_ANNULE);
         }
     }
 
@@ -261,6 +279,7 @@ public class TresorerieService implements ComptesCaissiers {
                 repartition,
                 null,
                 session,
+                null,
                 false,
                 plancher,
                 cle,
@@ -268,30 +287,31 @@ public class TresorerieService implements ComptesCaissiers {
                 duTiroirEspeces,
                 duTiroirTpe);
         // L'admin qui est aussi caissier valide lui-même ses versements (auto-validation au journal).
-        if (utilisateur.estAdmin()) versement = valider(versement, utilisateur.id(), true, null);
+        if (utilisateur.estAdmin()) versement = valider(versement, utilisateur.id(), true);
         return VersementDto.depuis(versement);
     }
 
     /**
-     * Confirmation par le récepteur qu'il a reçu l'argent : il est crédité. Un caissier dont la caisse est
-     * ouverte met {@code tiroir} dans son tiroir et garde le reste sur lui.
+     * Confirmation par le récepteur qu'il a reçu l'argent : il est crédité. Un virement caisse entre dans le
+     * tiroir de la session choisie par l'admin, un virement compte va sur son compte.
      */
     @Transactional
-    public VersementDto valider(long versementId, BigDecimal tiroir, UtilisateurConnecte utilisateur) {
+    public VersementDto valider(long versementId, UtilisateurConnecte utilisateur) {
+        // Virement caisse : la session est verrouillée avant le versement, dans le même ordre que la clôture.
+        versements
+                .parId(versementId)
+                .filter(Versement::versTiroir)
+                .ifPresent(v -> sessions.findOuverteDuCaissierForUpdate(v.caissierId()));
         Versement versement = chargerPourMaj(versementId);
         verifierRecepteur(versement, utilisateur);
         versement.statut().verifierEnTransit();
-        if (tiroir != null && (tiroir.signum() < 0 || tiroir.compareTo(versement.montant()) > 0)) {
-            throw new RegleMetierException(
-                    "La part mise dans le tiroir doit être comprise entre 0 et le montant reçu.");
-        }
-        return VersementDto.depuis(valider(versement, utilisateur.id(), false, tiroir));
+        return VersementDto.depuis(valider(versement, utilisateur.id(), false));
     }
 
-    /** Refus par le récepteur, avec un motif : l'argent revient à l'émetteur. */
+    /** Refus par le récepteur, avec un motif facultatif : l'argent revient à l'émetteur. */
     @Transactional
     public VersementDto refuser(long versementId, String motif, UtilisateurConnecte utilisateur) {
-        String propre = ReglesTresorerie.motif(motif, true);
+        String propre = ReglesTresorerie.motif(motif, false);
         Versement versement = chargerPourMaj(versementId);
         verifierRecepteur(versement, utilisateur);
         versement.statut().verifierEnTransit();
@@ -341,15 +361,26 @@ public class TresorerieService implements ComptesCaissiers {
                 adminId, ActionJournal.CAISSE_PRINCIPALE_RETRAIT, montant.toPlainString() + " DH : " + propre);
     }
 
-    /** Versement de la caisse principale à un caissier : en transit jusqu'à ce qu'il confirme l'avoir reçu. */
+    /**
+     * Versement de la caisse principale à un caissier, en transit jusqu'à ce qu'il confirme l'avoir reçu.
+     * L'admin choisit la destination : le tiroir de la caisse ouverte du caissier (virement caisse, compté à
+     * la clôture) ou son compte (virement compte, toujours possible).
+     */
     @Transactional
-    public VersementDto verserAuCaissier(long utilisateurId, BigDecimal montant, String motif, UUID cle, long adminId) {
+    public VersementDto verserAuCaissier(
+            long utilisateurId, BigDecimal montant, String motif, boolean versTiroir, UUID cle, long adminId) {
         ReglesTresorerie.verifierMontant(montant);
         String propre = ReglesTresorerie.motif(motif, false);
         Optional<VersementDto> deja = dejaEnvoye(cle, adminId);
         if (deja.isPresent()) return deja.get();
         Utilisateur caissier = chargerUtilisateur(utilisateurId);
         if (!caissier.isActif()) throw new RegleMetierException("Cet utilisateur est désactivé.");
+        SessionCaisse session = null;
+        if (versTiroir) {
+            session = sessions.findOuverteDuCaissierForUpdate(utilisateurId)
+                    .orElseThrow(() -> new RegleMetierException(
+                            "La caisse de cet utilisateur n'est pas ouverte : faites un virement compte."));
+        }
         Versement versement = envoyer(
                 comptes.principale(),
                 comptes.caissierOuCree(utilisateurId),
@@ -357,13 +388,14 @@ public class TresorerieService implements ComptesCaissiers {
                 null,
                 propre,
                 null,
+                session,
                 false,
                 BigDecimal.ZERO,
                 cle,
                 adminId,
-                BigDecimal.ZERO,
+                versTiroir ? montant : BigDecimal.ZERO,
                 BigDecimal.ZERO);
-        if (utilisateurId == adminId) versement = valider(versement, adminId, true, null);
+        if (utilisateurId == adminId) versement = valider(versement, adminId, true);
         return VersementDto.depuis(versement);
     }
 
@@ -396,13 +428,14 @@ public class TresorerieService implements ComptesCaissiers {
                 repartition,
                 null,
                 null,
+                null,
                 false,
                 BigDecimal.ZERO,
                 cle,
                 adminId,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO);
-        return VersementDto.depuis(valider(versement, adminId, false, null));
+        return VersementDto.depuis(valider(versement, adminId, false));
     }
 
     private static void plafond(BigDecimal montant, BigDecimal du, String mode) {
@@ -685,6 +718,7 @@ public class TresorerieService implements ComptesCaissiers {
     /**
      * Débite l'émetteur, crée le versement en transit et l'inscrit au journal ; {@code repartition} est absente
      * quand elle n'est pas saisie (versement de la caisse principale, comptage de l'admin).
+     * {@code sessionRecepteur} : session dont le tiroir recevra l'argent (virement caisse), sinon null.
      */
     private Versement envoyer(
             Compte emetteur,
@@ -693,6 +727,7 @@ public class TresorerieService implements ComptesCaissiers {
             Repartition repartition,
             String motif,
             SessionCaisse sessionEmetteur,
+            SessionCaisse sessionRecepteur,
             boolean cloture,
             BigDecimal plancher,
             UUID cle,
@@ -715,8 +750,10 @@ public class TresorerieService implements ComptesCaissiers {
                 repartition == null ? null : repartition.tpe(),
                 motif,
                 sessionEmetteur == null ? null : sessionEmetteur.getId(),
+                sessionRecepteur == null ? null : sessionRecepteur.getId(),
                 tiroirEspeces,
                 tiroirTpe,
+                sessionRecepteur != null,
                 cloture,
                 cle,
                 auteurId,
@@ -726,7 +763,7 @@ public class TresorerieService implements ComptesCaissiers {
                 emetteur.id(),
                 montant.negate(),
                 caissierId,
-                sessionEmetteur,
+                sessionEmetteur != null ? sessionEmetteur : sessionRecepteur,
                 id,
                 cloture && sessionEmetteur != null ? sessionEmetteur.getEcart() : null,
                 motif,
@@ -738,30 +775,25 @@ public class TresorerieService implements ComptesCaissiers {
                 "Versement " + id + " de " + montant.toPlainString() + " DH "
                         + (depuisPrincipale
                                 ? "de la caisse principale à l'utilisateur " + caissierId
+                                        + (sessionRecepteur != null ? " (virement caisse)" : " (virement compte)")
                                 : "de l'utilisateur " + caissierId + " à la caisse principale")
                         + (cloture ? " (clôture)" : ""));
         return versements.parId(id).orElseThrow();
     }
 
     /**
-     * Crédite le récepteur. Un caissier dont la caisse est ouverte met {@code tiroir} dans son tiroir et garde
-     * le reste sur lui (tout, s'il n'a rien indiqué) ; sans caisse ouverte, tout va sur son compte.
+     * Crédite le récepteur. Un virement caisse entre dans le tiroir de sa session, qui doit être encore ouverte
+     * (la clôture annule ceux qui sont en attente) ; un virement compte va sur le compte du caissier.
      */
-    private Versement valider(Versement versement, long auteurId, boolean auto, BigDecimal tiroir) {
+    private Versement valider(Versement versement, long auteurId, boolean auto) {
         Compte recepteur = comptes.parId(versement.recepteurId());
-        SessionCaisse session = recepteur.type() == TypeCompte.CAISSIER
-                ? sessions.findOuverteDuCaissierForUpdate(versement.caissierId())
-                        .orElse(null)
-                : null;
-        if (!versements.traiter(
-                versement.id(),
-                StatutVersement.VALIDE,
-                null,
-                auto,
-                session == null ? null : session.getId(),
-                session == null ? null : (tiroir == null ? BigDecimal.ZERO : tiroir),
-                auteurId,
-                Instant.now(clock))) {
+        SessionCaisse session = null;
+        if (versement.versTiroir()) {
+            session = sessions.findOuverteDuCaissierForUpdate(versement.caissierId())
+                    .filter(s -> s.getId().equals(versement.sessionReceptionId()))
+                    .orElseThrow(() -> new ConflitException("Cette caisse a été clôturée entre-temps."));
+        }
+        if (!versements.traiter(versement.id(), StatutVersement.VALIDE, null, auto, auteurId, Instant.now(clock))) {
             throw new ConflitException("Ce versement a déjà été traité.");
         }
         comptes.crediter(recepteur.id(), versement.montant());
@@ -787,7 +819,7 @@ public class TresorerieService implements ComptesCaissiers {
     /** Refus ou annulation : l'argent revient sur le compte de l'émetteur. */
     private Versement rendre(
             Versement versement, StatutVersement statut, String motif, long auteurId, TypeOperation type) {
-        if (!versements.traiter(versement.id(), statut, motif, false, null, null, auteurId, Instant.now(clock))) {
+        if (!versements.traiter(versement.id(), statut, motif, false, auteurId, Instant.now(clock))) {
             throw new ConflitException("Ce versement a déjà été traité.");
         }
         comptes.crediter(versement.emetteurId(), versement.montant());

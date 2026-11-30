@@ -72,7 +72,7 @@ async function preparer(api: APIRequestContext) {
   expect(alimentation.ok()).toBeTruthy();
   const versement = await api.post("/api/v1/tresorerie/principale/versements", {
     headers: auth,
-    data: { utilisateurId: (await caissier.json()).id, montant: 500 },
+    data: { utilisateurId: (await caissier.json()).id, montant: 500, destination: "COMPTE" },
   });
   expect(versement.ok()).toBeTruthy();
   return {

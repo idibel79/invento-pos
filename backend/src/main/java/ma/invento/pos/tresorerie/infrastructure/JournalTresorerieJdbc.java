@@ -105,6 +105,10 @@ public class JournalTresorerieJdbc {
             @Schema(nullable = true) StatutVersement statut,
             boolean autoValide,
             boolean cloture,
+
+            @Schema(description = "Virement caisse (vers le tiroir du caissier) plutôt que virement compte")
+            boolean versTiroir,
+
             @Schema(nullable = true) String motif,
 
             @Schema(nullable = true, description = "Qui a validé, refusé ou annulé le versement")
@@ -140,6 +144,9 @@ public class JournalTresorerieJdbc {
                 + " left join " + s + "caisse ca on ca.id = o.caisse_id"
                 + " left join " + s + "versement v on v.id = o.versement_id"
                 + " left join " + s + "compte_tresorerie rc on rc.id = v.recepteur_id"
+                // Virement caisse : la caisse dont le tiroir reçoit l'argent.
+                + " left join " + s + "session_caisse sr on sr.id = v.session_reception_id and v.vers_tiroir"
+                + " left join " + s + "caisse cr on cr.id = sr.caisse_id"
                 + " left join " + s + "utilisateur ut on ut.id = v.traite_par"
                 + " left join " + s + "session_caisse sc on sc.id = o.session_caisse_id"
                 + " and o.type = 'CLOTURE_SESSION'"
@@ -200,7 +207,7 @@ public class JournalTresorerieJdbc {
                 "select o.id, o.cree_le, o.type, c.type as compte,"
                         + " case when v.id is null then o.montant when rc.type = 'PRINCIPALE' then v.montant"
                         + " else -v.montant end as montant, o.caissier_id,"
-                        + " trim(uc.prenom || ' ' || uc.nom) as caissier, ca.nom as caisse,"
+                        + " trim(uc.prenom || ' ' || uc.nom) as caissier, coalesce(ca.nom, cr.nom) as caisse,"
                         // L'écart et les ventes sont sur la ligne de clôture : le versement de clôture ne les répète
                         // pas.
                         + " trim(ua.prenom || ' ' || ua.nom) as auteur,"
@@ -210,7 +217,7 @@ public class JournalTresorerieJdbc {
                         + " coalesce(v.montant_tpe, sc.montant_compte_tpe, mc.tpe) as tpe, o.versement_id,"
                         + " case when v.id is null then null else rc.type = 'PRINCIPALE' end as vers_principale,"
                         + " v.statut, coalesce(v.auto_valide, false) as auto_valide,"
-                        + " coalesce(v.cloture, false) as cloture, coalesce(v.motif, o.motif) as motif,"
+                        + " coalesce(v.cloture, false) as cloture, coalesce(v.vers_tiroir, false) as vers_tiroir, coalesce(v.motif, o.motif) as motif,"
                         + " trim(ut.prenom || ' ' || ut.nom) as traite_par, mc.client,"
                         + " cp.solde - coalesce((select sum(x.montant) from " + s + "operation_tresorerie x"
                         + " where x.compte_id = cp.id and x.id >= o.id), 0) as solde_principale_avant,"
@@ -302,6 +309,7 @@ public class JournalTresorerieJdbc {
                 statut == null ? null : StatutVersement.valueOf(statut),
                 r.getBoolean("auto_valide"),
                 r.getBoolean("cloture"),
+                r.getBoolean("vers_tiroir"),
                 r.getString("motif"),
                 r.getString("traite_par"),
                 r.getString("client"),

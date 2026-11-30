@@ -303,7 +303,7 @@ function VersementRecuPrincipale({
             type="button"
             className="bouton-petit bouton-petit-plein"
             disabled={occupe}
-            onClick={() => valider.mutate({ id: v.id })}
+            onClick={() => valider.mutate(v.id)}
           >
             Valider {dh(v.montant)}
           </button>

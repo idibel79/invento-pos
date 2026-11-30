@@ -40,6 +40,11 @@ public final class TresorerieDtos {
             @Schema(description = "Part sortie du tiroir du caissier ou entrée dedans (le reste : son compte)")
             BigDecimal tiroir,
 
+            @Schema(
+                    description =
+                            "Virement caisse : vers le tiroir de la caisse ouverte du caissier (sinon, son compte)")
+            boolean versTiroir,
+
             StatutVersement statut,
             boolean versLaPrincipale,
             Long caissierId,
@@ -57,6 +62,7 @@ public final class TresorerieDtos {
                     v.montantEspeces(),
                     v.montantTpe(),
                     v.tiroirEspeces().add(v.tiroirTpe()),
+                    v.versTiroir(),
                     v.statut(),
                     v.versLaPrincipale(),
                     v.caissierId(),
@@ -142,13 +148,13 @@ public final class TresorerieDtos {
 
             @Schema(nullable = true) UUID cle) {}
 
-    /**
-     * Confirmation de réception d'un versement : un caissier dont la caisse est ouverte indique la part mise
-     * dans le tiroir, le reste allant sur son compte.
-     */
-    public record ValidationVersementCommande(
-            @Schema(nullable = true) @DecimalMin("0") @Digits(integer = 10, fraction = 2)
-            BigDecimal tiroir) {}
+    /** Destination d'un versement de la caisse principale à un caissier, choisie par l'admin. */
+    public enum DestinationVersement {
+        /** Tiroir de la caisse ouverte du caissier, compté à la clôture. */
+        CAISSE,
+        /** Solde dû du caissier. */
+        COMPTE
+    }
 
     /** Versement de la caisse principale à un caissier (admin). */
     public record VersementCaissierCommande(
@@ -156,6 +162,8 @@ public final class TresorerieDtos {
 
             @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2)
             BigDecimal montant,
+
+            @NotNull DestinationVersement destination,
 
             @Schema(nullable = true) @Size(max = 300) String motif,
             @Schema(nullable = true) UUID cle) {}
@@ -179,7 +187,7 @@ public final class TresorerieDtos {
             @Schema(nullable = true) UUID cle) {}
 
     public record RefusCommande(
-            @NotNull @Size(min = 1, max = 300) String motif) {}
+            @Schema(nullable = true) @Size(max = 300) String motif) {}
 
     // ---------------------------------------------------------------- Historique (page Mon compte)
 

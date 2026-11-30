@@ -35,7 +35,7 @@ function colonnes(monCompte: boolean): [string, boolean][] {
     ["Date", false],
     ["Type", false],
     ["Opération", false],
-    ["Caisse", false],
+    ["Destination", false],
     ["Utilisateur", false],
     ["Montant", true],
     ["Espèces", true],
@@ -73,14 +73,18 @@ function utilisateur(o: Operation, vueCaissier: boolean): string | null {
 }
 
 /**
- * Colonne Caisse : celle de la session, sinon « Caisse principale » pour un versement hors session (alimentation
- * par la caisse principale, versement à la caisse principale).
+ * Colonne Destination : pour un versement, où va l'argent (« Caisse principale », ou pour un virement de la caisse
+ * principale la caisse dont le tiroir le reçoit, sinon « Compte ») ; pour les autres opérations, la caisse de la
+ * session.
  */
-function caisseLigne(o: Operation): string | null {
+function destinationLigne(o: Operation): string | null {
   // Dette : l'argent vient d'un client.
   if (estDette(o)) return "Client";
-  if (o.caisse) return o.caisse;
-  return o.versementId != null ? "Caisse principale" : null;
+  if (o.versementId != null) {
+    if (o.versLaPrincipale) return "Caisse principale";
+    return o.versTiroir ? (o.caisse ?? "Caisse") : "Compte";
+  }
+  return o.caisse ?? null;
 }
 
 /**
@@ -104,7 +108,7 @@ function libelle(o: Operation, monCompte: boolean): [string, string] {
       return ["Retrait", complement];
     case "VERSEMENT_ENVOYE":
       if (!o.versLaPrincipale) {
-        return [monCompte ? "Alimentation par la caisse principale" : "Versement à un caissier", complement];
+        return [o.versTiroir ? "Virement caisse" : "Virement compte", complement];
       }
       return [
         o.cloture
@@ -287,8 +291,8 @@ export function JournalTresorerie({ fuseau, monCompte = false, caissiers = [], u
                 <span className="journal-operation">{texte}</span>
                 {complement && <span className="texte-gris"> · {complement}</span>}
               </span>
-              <span role="cell" className={caisseLigne(o) ? undefined : "texte-gris"}>
-                {caisseLigne(o) ?? "—"}
+              <span role="cell" className={destinationLigne(o) ? undefined : "texte-gris"}>
+                {destinationLigne(o) ?? "—"}
               </span>
               <span role="cell">{utilisateur(o, vueCaissier) ?? "—"}</span>
               <span role="cell" className={`a-droite montant-signe ${montant < 0 ? "negatif" : "positif"}`}>

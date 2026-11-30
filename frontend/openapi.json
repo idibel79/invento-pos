@@ -601,15 +601,6 @@
             "format" : "int64"
           }
         } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ValidationVersementCommande"
-              }
-            }
-          }
-        },
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -3525,15 +3516,6 @@
         },
         "required" : [ "caisseIds", "login", "motDePasseTemporaire", "nom", "prenom", "role", "seuilsRemise" ]
       },
-      "ValidationVersementCommande" : {
-        "type" : "object",
-        "properties" : {
-          "tiroir" : {
-            "type" : [ "number", "null" ],
-            "minimum" : 0
-          }
-        }
-      },
       "VersementDto" : {
         "type" : "object",
         "properties" : {
@@ -3555,6 +3537,10 @@
           "tiroir" : {
             "type" : "number",
             "description" : "Part sortie du tiroir du caissier ou entrée dedans (le reste : son compte)"
+          },
+          "versTiroir" : {
+            "type" : "boolean",
+            "description" : "Virement caisse : vers le tiroir de la caisse ouverte du caissier (sinon, son compte)"
           },
           "statut" : {
             "type" : "string",
@@ -3588,18 +3574,17 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "autoValide", "caissier", "caissierId", "cloture", "creeLe", "especes", "id", "montant", "motif", "statut", "tiroir", "tpe", "traiteLe", "versLaPrincipale" ]
+        "required" : [ "autoValide", "caissier", "caissierId", "cloture", "creeLe", "especes", "id", "montant", "motif", "statut", "tiroir", "tpe", "traiteLe", "versLaPrincipale", "versTiroir" ]
       },
       "RefusCommande" : {
         "type" : "object",
         "properties" : {
           "motif" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 300,
-            "minLength" : 1
+            "minLength" : 0
           }
-        },
-        "required" : [ "motif" ]
+        }
       },
       "VersementCaissierCommande" : {
         "type" : "object",
@@ -3612,6 +3597,10 @@
             "type" : "number",
             "minimum" : 0.01
           },
+          "destination" : {
+            "type" : "string",
+            "enum" : [ "CAISSE", "COMPTE" ]
+          },
           "motif" : {
             "type" : [ "string", "null" ],
             "maxLength" : 300,
@@ -3622,7 +3611,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "montant", "utilisateurId" ]
+        "required" : [ "destination", "montant", "utilisateurId" ]
       },
       "OperationCommande" : {
         "type" : "object",
@@ -4394,6 +4383,10 @@
           "cloture" : {
             "type" : "boolean"
           },
+          "versTiroir" : {
+            "type" : "boolean",
+            "description" : "Virement caisse (vers le tiroir du caissier) plutôt que virement compte"
+          },
           "motif" : {
             "type" : [ "string", "null" ]
           },
@@ -4418,7 +4411,7 @@
             "description" : "Ventes de la session, sur une clôture de session"
           }
         },
-        "required" : [ "auteur", "autoValide", "caisse", "caissier", "caissierId", "client", "cloture", "compte", "ecartSession", "especes", "id", "le", "montant", "motif", "soldeCaissierAvant", "soldePrincipaleAvant", "statut", "tpe", "traitePar", "type", "ventesSession", "versLaPrincipale", "versementId" ]
+        "required" : [ "auteur", "autoValide", "caisse", "caissier", "caissierId", "client", "cloture", "compte", "ecartSession", "especes", "id", "le", "montant", "motif", "soldeCaissierAvant", "soldePrincipaleAvant", "statut", "tpe", "traitePar", "type", "ventesSession", "versLaPrincipale", "versTiroir", "versementId" ]
       },
       "PageResponseOperation" : {
         "type" : "object",

@@ -53,41 +53,36 @@ function ChampPlafonne({
   );
 }
 
+type Source = "CAISSE" | "COMPTE";
+
 /**
  * Popup centrée : versement à la caisse principale, en espèces et en tickets TPE (comme le paiement d'un ticket).
- * Caisse ouverte, l'argent vient du tiroir (ventes du jour comprises) ou de ce que le caissier garde sur lui, chaque
- * source dans son plafond. Un champ vide vaut 0.
+ * Le caissier choisit d'abord d'où vient l'argent : le tiroir de sa caisse ouverte (ventes du jour comprises) ou
+ * son compte (argent gardé sur lui), chaque mode dans son plafond. Un champ vide vaut 0.
  */
 export function VerserDialogue({ onFermer }: { onFermer: () => void }) {
   const utilisateur = useUtilisateur();
   const compte = useMonCompte();
   const verser = useVerserALaPrincipale();
-  const [tiroirEspeces, setTiroirEspeces] = useState("");
-  const [tiroirTpe, setTiroirTpe] = useState("");
-  const [compteEspeces, setCompteEspeces] = useState("");
-  const [compteTpe, setCompteTpe] = useState("");
+  const [choixSource, setChoixSource] = useState<Source | null>(null);
+  const [especes, setEspeces] = useState("");
+  const [tpe, setTpe] = useState("");
   const [cle] = useState(nouvelleCle);
   const enSession = compte.data?.sessionOuverte ?? false;
-  const tiroir = enSession ? lireComptage(tiroirEspeces, tiroirTpe) : null;
-  const surMoi = lireComptage(compteEspeces, compteTpe);
-  const saisieInvalide =
-    (enSession && tiroir === null && (tiroirEspeces.trim() !== "" || tiroirTpe.trim() !== "")) ||
-    (surMoi === null && (compteEspeces.trim() !== "" || compteTpe.trim() !== ""));
-  const parts = {
-    tiroirEspeces: tiroir?.especes ?? 0,
-    tiroirTpe: tiroir?.tpe ?? 0,
-    compteEspeces: surMoi?.especes ?? 0,
-    compteTpe: surMoi?.tpe ?? 0,
-  };
-  const montant = arrondi(parts.tiroirEspeces + parts.tiroirTpe + parts.compteEspeces + parts.compteTpe);
-  const plafonds = {
-    tiroirEspeces: compte.data?.plafondTiroirEspeces ?? 0,
-    tiroirTpe: compte.data?.plafondTiroirTpe ?? 0,
-    compteEspeces: compte.data?.plafondCompteEspeces ?? 0,
-    compteTpe: compte.data?.plafondCompteTpe ?? 0,
-  };
-  const depasse = (Object.keys(parts) as (keyof typeof parts)[]).some((k) => parts[k] > plafonds[k]);
-  const valide = !saisieInvalide && montant > 0 && !depasse;
+  // Sans caisse ouverte, seul le compte est possible : il est choisi d'office.
+  const source: Source | null = !enSession ? "COMPTE" : choixSource;
+  const saisie = lireComptage(especes, tpe);
+  const plafonds =
+    source === "CAISSE"
+      ? { especes: compte.data?.plafondTiroirEspeces ?? 0, tpe: compte.data?.plafondTiroirTpe ?? 0 }
+      : { especes: compte.data?.plafondCompteEspeces ?? 0, tpe: compte.data?.plafondCompteTpe ?? 0 };
+  const montant = saisie === null ? 0 : arrondi(saisie.especes + saisie.tpe);
+  const valide =
+    source !== null &&
+    saisie !== null &&
+    montant > 0 &&
+    saisie.especes <= plafonds.especes &&
+    saisie.tpe <= plafonds.tpe;
 
   return (
     <Dialogue
@@ -95,46 +90,54 @@ export function VerserDialogue({ onFermer }: { onFermer: () => void }) {
       sousTitre={`Solde dû : ${dh(compte.data?.solde ?? 0)}`}
       onFermer={onFermer}
     >
-      {enSession && (
+      <fieldset className="a-valider-choix">
+        <legend>Type de versement</legend>
+        <div className="a-valider-options a-valider-options-2">
+          {SOURCES.map((s) => {
+            const impossible = s.valeur === "CAISSE" && !enSession;
+            const classes = ["a-valider-option"];
+            if (source === s.valeur) classes.push("choisie");
+            if (impossible) classes.push("grisee");
+            return (
+              <label key={s.valeur} className={classes.join(" ")}>
+                <span className="a-valider-option-titre">
+                  <input
+                    type="radio"
+                    name="source-versement"
+                    value={s.valeur}
+                    checked={source === s.valeur}
+                    disabled={impossible}
+                    onChange={() => setChoixSource(s.valeur)}
+                  />
+                  {s.titre}
+                </span>
+                <span className="a-valider-option-aide">
+                  {impossible ? "Caisse clôturée ou pas encore ouverte" : s.aide}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      {source !== null && (
         <>
-          <p className="texte-secondaire">
-            <strong>Depuis le tiroir</strong> (fond et ventes du jour compris)
-          </p>
           <ChampPlafonne
-            id="versement-tiroir-especes"
-            libelle="Espèces du tiroir"
-            plafond={plafonds.tiroirEspeces}
-            saisie={tiroirEspeces}
-            onSaisie={setTiroirEspeces}
+            id="versement-especes"
+            libelle="Espèces"
+            plafond={plafonds.especes}
+            saisie={especes}
+            onSaisie={setEspeces}
             autoFocus
           />
           <ChampPlafonne
-            id="versement-tiroir-tpe"
-            libelle="Tickets TPE du tiroir"
-            plafond={plafonds.tiroirTpe}
-            saisie={tiroirTpe}
-            onSaisie={setTiroirTpe}
+            id="versement-tpe"
+            libelle="Tickets TPE"
+            plafond={plafonds.tpe}
+            saisie={tpe}
+            onSaisie={setTpe}
           />
-          <p className="texte-secondaire">
-            <strong>Depuis mon compte</strong> (argent gardé sur moi, hors tiroir)
-          </p>
         </>
       )}
-      <ChampPlafonne
-        id="versement-especes"
-        libelle={enSession ? "Espèces hors tiroir" : "Espèces"}
-        plafond={plafonds.compteEspeces}
-        saisie={compteEspeces}
-        onSaisie={setCompteEspeces}
-        autoFocus={!enSession}
-      />
-      <ChampPlafonne
-        id="versement-tpe"
-        libelle={enSession ? "Tickets TPE hors tiroir" : "Tickets TPE"}
-        plafond={plafonds.compteTpe}
-        saisie={compteTpe}
-        onSaisie={setCompteTpe}
-      />
       <p className="texte-secondaire">
         {utilisateur.role === "ADMIN"
           ? "Vous tenez la caisse principale : votre versement est auto-validé."
@@ -153,18 +156,20 @@ export function VerserDialogue({ onFermer }: { onFermer: () => void }) {
           type="button"
           className="bouton bouton-plein"
           disabled={!valide || verser.isPending}
-          onClick={() =>
+          onClick={() => {
+            if (saisie === null) return;
+            const depuisTiroir = source === "CAISSE";
             verser.mutate(
               {
-                montantEspeces: arrondi(parts.tiroirEspeces + parts.compteEspeces),
-                montantTpe: arrondi(parts.tiroirTpe + parts.compteTpe),
-                tiroirEspeces: parts.tiroirEspeces,
-                tiroirTpe: parts.tiroirTpe,
+                montantEspeces: saisie.especes,
+                montantTpe: saisie.tpe,
+                tiroirEspeces: depuisTiroir ? saisie.especes : 0,
+                tiroirTpe: depuisTiroir ? saisie.tpe : 0,
                 cle,
               },
               { onSuccess: onFermer },
-            )
-          }
+            );
+          }}
         >
           Verser {montant > 0 ? dh(montant) : ""}
         </button>
@@ -172,6 +177,11 @@ export function VerserDialogue({ onFermer }: { onFermer: () => void }) {
     </Dialogue>
   );
 }
+
+const SOURCES: { valeur: Source; titre: string; aide: string }[] = [
+  { valeur: "CAISSE", titre: "Versement caisse", aide: "Depuis le tiroir (fond et ventes du jour compris)" },
+  { valeur: "COMPTE", titre: "Versement compte", aide: "Depuis mon compte (argent gardé sur moi)" },
+];
 
 /** Popup centrée : versements reçus de la caisse principale, à confirmer ou refuser. */
 export function AValiderDialogue({ onFermer }: { onFermer: () => void }) {
@@ -191,13 +201,7 @@ export function AValiderDialogue({ onFermer }: { onFermer: () => void }) {
       ) : (
         <ul className="liste-a-valider">
           {liste.map((v) => (
-            <VersementAValider
-              key={v.id}
-              versement={v}
-              emetteur="Caisse principale"
-              fuseau={fuseau}
-              caisseOuverte={compte.data?.sessionOuverte ?? false}
-            />
+            <VersementAValider key={v.id} versement={v} emetteur="Caisse principale" fuseau={fuseau} />
           ))}
         </ul>
       )}

@@ -12,7 +12,6 @@ import ma.invento.pos.tresorerie.api.TresorerieDtos.CalendrierDto;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.JourneeDto;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.MonCompteDto;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.RefusCommande;
-import ma.invento.pos.tresorerie.api.TresorerieDtos.ValidationVersementCommande;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.VersementCommande;
 import ma.invento.pos.tresorerie.api.TresorerieDtos.VersementDto;
 import ma.invento.pos.tresorerie.application.HistoriqueCompteService;
@@ -102,13 +101,10 @@ class MonCompteController {
                 commande.cle());
     }
 
-    /** Le récepteur confirme avoir reçu l'argent (caisse ouverte : avec la part mise dans le tiroir). */
+    /** Le récepteur confirme avoir reçu l'argent, là où l'émetteur l'a envoyé (tiroir ou compte). */
     @PostMapping("/versements/{id}/validation")
-    VersementDto valider(
-            @PathVariable long id,
-            @Valid @RequestBody(required = false) ValidationVersementCommande commande,
-            @AuthenticationPrincipal Jwt jwt) {
-        return tresorerie.valider(id, commande == null ? null : commande.tiroir(), UtilisateurConnecte.depuis(jwt));
+    VersementDto valider(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
+        return tresorerie.valider(id, UtilisateurConnecte.depuis(jwt));
     }
 
     @PostMapping("/versements/{id}/refus")

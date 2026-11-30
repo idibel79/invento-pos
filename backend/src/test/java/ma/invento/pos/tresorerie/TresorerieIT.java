@@ -144,8 +144,13 @@ class TresorerieIT extends IntegrationTest {
         mvc.perform(post("/api/v1/tresorerie/principale/versements")
                         .header(HttpHeaders.AUTHORIZATION, bearer(admin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(
-                                Map.of("utilisateurId", autre.getId(), "montant", new BigDecimal("50")))))
+                        .content(json.writeValueAsString(Map.of(
+                                "utilisateurId",
+                                autre.getId(),
+                                "montant",
+                                new BigDecimal("50"),
+                                "destination",
+                                "COMPTE"))))
                 .andExpect(status().isCreated());
 
         mvc.perform(get("/api/v1/tresorerie/mon-compte/journal")
@@ -320,6 +325,38 @@ class TresorerieIT extends IntegrationTest {
         assertThat(soldeCaissier()).isEqualByComparingTo("170");
     }
 
+    @Test
+    void virement_caisse_entre_dans_le_tiroir_et_est_annule_a_la_cloture() throws Exception {
+        // Caisse fermée : seul le virement compte est possible.
+        mvc.perform(post("/api/v1/tresorerie/principale/versements")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "utilisateurId",
+                                caissier.getId(),
+                                "montant",
+                                new BigDecimal("10"),
+                                "destination",
+                                "CAISSE"))))
+                .andExpect(status().isUnprocessableEntity());
+
+        ouvrir("0").andExpect(status().isCreated());
+        long session = sessionCourante();
+        BigDecimal avant = soldePrincipale();
+        valider(verserAuCaissier("30", "CAISSE"));
+        long enAttente = verserAuCaissier("25", "CAISSE");
+        // Le virement caisse validé est dû par le caissier et attendu dans le tiroir ; celui en attente est
+        // annulé à la clôture et l'argent revient à la caisse principale.
+        assertThat(soldeCaissier()).isEqualByComparingTo("30");
+        cloturer(session, "30")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ecart").value(0.0));
+        assertThat(soldePrincipale()).isEqualByComparingTo(avant.subtract(new BigDecimal("30")));
+        mvc.perform(post("/api/v1/tresorerie/versements/" + enAttente + "/validation")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(jetonCaissier)))
+                .andExpect(status().isConflict());
+    }
+
     // ---------------------------------------------------------------- Aides
 
     private ResultActions operation(String chemin, String montant, String motif) throws Exception {
@@ -330,11 +367,20 @@ class TresorerieIT extends IntegrationTest {
     }
 
     private long verserAuCaissier(String montant) throws Exception {
+        return verserAuCaissier(montant, "COMPTE");
+    }
+
+    private long verserAuCaissier(String montant, String destination) throws Exception {
         return lire(mvc.perform(post("/api/v1/tresorerie/principale/versements")
                                 .header(HttpHeaders.AUTHORIZATION, bearer(admin))
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(json.writeValueAsString(
-                                        Map.of("utilisateurId", caissier.getId(), "montant", new BigDecimal(montant)))))
+                                .content(json.writeValueAsString(Map.of(
+                                        "utilisateurId",
+                                        caissier.getId(),
+                                        "montant",
+                                        new BigDecimal(montant),
+                                        "destination",
+                                        destination))))
                         .andExpect(status().isCreated())
                         .andExpect(jsonPath("$.statut").value("EN_TRANSIT"))
                         .andReturn())

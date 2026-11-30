@@ -3499,75 +3499,15 @@ button:disabled {
   color: var(--gris);
 }
 
-.a-valider-partage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--bordure);
-  border-radius: 6px;
+.a-valider-options-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Option impossible (virement caisse vers une caisse fermée) : grisée, sans clic. */
+.a-valider-option.grisee {
+  cursor: not-allowed;
+  opacity: 0.55;
   background: var(--fond);
-}
-
-.a-valider-partage-champ {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--texte-fort);
-}
-
-.a-valider-saisie {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 10px;
-  border: 1px solid var(--bordure-forte);
-  border-radius: 6px;
-  background: var(--champ);
-}
-
-.a-valider-saisie:focus-within {
-  border-color: var(--primaire);
-  box-shadow: 0 0 0 1px var(--primaire);
-}
-
-.a-valider-saisie input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font: inherit;
-  font-size: 15px;
-  text-align: right;
-  color: var(--texte-fort);
-  font-variant-numeric: tabular-nums;
-}
-
-.a-valider-saisie span,
-.a-valider-sur-moi span {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--gris);
-}
-
-.a-valider-sur-moi {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  height: 40px;
-  padding: 0 10px;
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.a-valider-partage .a-valider-note {
-  grid-column: 1 / -1;
 }
 
 .a-valider-note {
