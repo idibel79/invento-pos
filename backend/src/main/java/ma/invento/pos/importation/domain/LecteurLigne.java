@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import ma.invento.pos.catalogue.domain.SeuilsStock;
 
 /**
  * Règles de lecture d'une ligne (cadrage § 2 et 3) : catégorie séparée de son taux de marge,
@@ -57,6 +58,11 @@ public final class LecteurLigne {
         BigDecimal pph = pphTexte.isEmpty() ? null : prix(pphTexte, "PPH");
 
         int stock = stock(valeurs, format);
+        Integer stockMin = entierFacultatif(texte(valeurs, Colonne.STOCK_MIN), "stock min");
+        Integer stockMax = entierFacultatif(texte(valeurs, Colonne.STOCK_MAX), "stock max");
+        SeuilsStock.erreur(stockMin, stockMax).ifPresent(erreur -> {
+            throw new LigneInvalideException(erreur);
+        });
 
         List<String> codes = new ArrayList<>(2);
         for (Colonne colonne : List.of(Colonne.CODE_BARRE_1, Colonne.CODE_BARRE_2)) {
@@ -76,8 +82,8 @@ public final class LecteurLigne {
                 ppv,
                 pph,
                 stock,
-                entierFacultatif(texte(valeurs, Colonne.STOCK_MIN), "stock min"),
-                entierFacultatif(texte(valeurs, Colonne.STOCK_MAX), "stock max"),
+                stockMin,
+                stockMax,
                 date(texte(valeurs, Colonne.DATE_PEREMPTION), numeroLigne, avertissements),
                 List.copyOf(codes));
     }

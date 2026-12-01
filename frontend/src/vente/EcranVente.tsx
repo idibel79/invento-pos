@@ -1,11 +1,13 @@
 import { useEffect, useReducer, useState } from "react";
 import type { Schemas } from "../api/client";
 import { messageErreur } from "../api/erreurs";
+import { useNombreACommander } from "../achat/requetes";
 import { useUtilisateur } from "../auth/AuthContext";
 import { ClotureDialogue } from "../caisse/ClotureDialogue";
 import { useImpressionFacture } from "../facture/FactureA4";
 import { useParametres } from "../caisse/requetes";
 import { Dialogue } from "../ui/Dialogue";
+import { naviguer, slug } from "../ui/adresse";
 import { decimal, dh, heure } from "../ui/format";
 import { useMaintenant } from "../ui/hooks";
 import { IconeValide } from "../ui/icones";
@@ -59,6 +61,7 @@ export function EcranVente({ session, onAdministration }: Props) {
 
   const fermer = () => setFenetre(null);
   const nombreEnAttente = enAttente.data?.length ?? 0;
+  const aCommander = useNombreACommander().data?.produits ?? 0;
   const vider = () => {
     // Ticket repris vidé : la vente est abandonnée au lieu de rester ouverte jusqu'à la clôture.
     if (panier.venteEnAttenteId !== null) abandonner.mutate(panier.venteEnAttenteId);
@@ -110,6 +113,16 @@ export function EcranVente({ session, onAdministration }: Props) {
             ? `${nombreEnAttente} vente${nombreEnAttente > 1 ? "s" : ""} en attente`
             : "Aucune vente en attente"}
         </button>
+        {aCommander > 0 && (
+          <button
+            type="button"
+            className="barre-bouton barre-a-commander"
+            title="Produits au stock min ou en dessous : ouvrir Achats › À commander"
+            onClick={() => naviguer(["administration", "achats", slug("À commander")])}
+          >
+            {aCommander.toLocaleString("fr-FR")} à commander
+          </button>
+        )}
         <span className="barre-heure">{heure(new Date(maintenant).toISOString(), fuseau)}</span>
         <MenuUtilisateur enCaisse onAdministration={onAdministration} />
       </header>

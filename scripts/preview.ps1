@@ -118,6 +118,13 @@ if ($GarderDonnees) {
         -c "DROP DATABASE IF EXISTS $Base WITH (FORCE)" -c "CREATE DATABASE $Base" }
 }
 
+# ---------------------------------------------------------------- Boîte mail de test
+# Les bons de commande partent vers Mailpit (http://localhost:8025) : rien n'est envoyé pour de vrai.
+Write-Host "==> Boîte mail de test (Mailpit, http://localhost:8025)"
+cmd /c "docker compose --profile apercu up -d mail >nul 2>&1"
+$mailpit = $LASTEXITCODE -eq 0
+if (-not $mailpit) { Write-Host "    Mailpit indisponible : l'envoi d'email sera désactivé." -ForegroundColor Yellow }
+
 # ---------------------------------------------------------------- Dépendances du front
 # npm ci seulement quand package-lock.json a changé depuis la dernière installation.
 $repere = "frontend\node_modules\.preview-lock"
@@ -134,9 +141,18 @@ New-Item -ItemType Directory -Force .preview | Out-Null
 Write-Host "==> API Spring Boot (profils dev + demo), journal : .preview\backend.log"
 $env:POS_DB_URL = "jdbc:postgresql://localhost:5432/$Base"
 $env:SPRING_PROFILES_ACTIVE = "dev,demo"
+if ($mailpit) {
+    $env:POS_SMTP_HOST = "localhost"
+    $env:POS_SMTP_PORT = "1025"
+    $env:POS_SMTP_STARTTLS = "false"
+    $env:POS_SMTP_FROM = "commandes@boutique-demo.ma"
+}
 $backend = Start-Process -FilePath "cmd.exe" -ArgumentList "/c", ".\mvnw.cmd -q spring-boot:run > ..\.preview\backend.log 2>&1" `
     -WorkingDirectory backend -WindowStyle Hidden -PassThru
 Remove-Item Env:POS_DB_URL, Env:SPRING_PROFILES_ACTIVE
+foreach ($variable in "POS_SMTP_HOST", "POS_SMTP_PORT", "POS_SMTP_STARTTLS", "POS_SMTP_FROM") {
+    Remove-Item "Env:$variable" -ErrorAction SilentlyContinue
+}
 
 try {
     Write-Host -NoNewline "==> Démarrage de l'API (la 1re fois, Maven télécharge ses dépendances)"
@@ -161,7 +177,8 @@ try {
     responsable  Caisse 1 et Caisse 2, PIN 1234
     caissier     Caisse 1
   8 produits (DEMO-001 à DEMO-008), codes-barres 6118000010019, ...026, ... ;
-  DEMO-007 presque épuisé (2), DEMO-008 en rupture.
+  DEMO-007 presque épuisé (2), DEMO-008 en rupture ; fournisseurs et stocks min de démo.
+  Emails envoyés (bons de commande) : http://localhost:8025
 
 "@
     Write-Host "==> Front Vite sur http://localhost:5173 (Ctrl+C pour tout arrêter)"

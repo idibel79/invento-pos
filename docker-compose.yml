@@ -45,8 +45,24 @@ services:
       POS_COOKIE_SECURE: ${POS_COOKIE_SECURE:-true}
       # true seulement avec un proxy inverse devant l'application (sinon X-Forwarded-* inventables).
       POS_PROXY_CONFIANCE: ${POS_PROXY_CONFIANCE:-false}
+      # Envoi des bons de commande par email (facultatif, voir .env.example).
+      POS_SMTP_HOST: ${POS_SMTP_HOST:-}
+      POS_SMTP_PORT: ${POS_SMTP_PORT:-587}
+      POS_SMTP_USER: ${POS_SMTP_USER:-}
+      POS_SMTP_PASSWORD:
+      POS_SMTP_STARTTLS: ${POS_SMTP_STARTTLS:-true}
+      POS_SMTP_FROM: ${POS_SMTP_FROM:-}
     ports:
       - "8080:8080"
+
+  # Aperçu local seulement (scripts/preview.*) : capte les emails envoyés, lisibles sur
+  # http://localhost:8025, sans rien envoyer pour de vrai.
+  mail:
+    image: axllent/mailpit:v1.21
+    profiles: ["apercu"]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
   pos-db:

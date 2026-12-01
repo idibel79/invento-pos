@@ -1,3 +1,7 @@
+import { ACommander } from "../achat/ACommander";
+import { Commandes } from "../achat/Commandes";
+import { Fournisseurs } from "../achat/Fournisseurs";
+import { ProduitsAppro } from "../achat/ProduitsAppro";
 import { useUtilisateur } from "../auth/AuthContext";
 import { useParametres } from "../caisse/requetes";
 import { naviguer, useAdresse } from "../ui/adresse";
@@ -22,14 +26,15 @@ import { Utilisateurs } from "./Utilisateurs";
 const ONGLETS = {
   ventes: "Ventes",
   clients: "Clients",
+  achats: "Achats",
   tresorerie: "Trésorerie",
   parametres: "Paramètres",
 } as const;
 type Onglet = keyof typeof ONGLETS;
 
 /** L'admin a tous les onglets ; les responsables et caissiers leurs ventes, les clients et leur compte. */
-const ONGLETS_ADMIN: Onglet[] = ["ventes", "clients", "tresorerie", "parametres"];
-const ONGLETS_VENDEUR: Onglet[] = ["ventes", "clients", "tresorerie"];
+const ONGLETS_ADMIN: Onglet[] = ["ventes", "clients", "achats", "tresorerie", "parametres"];
+const ONGLETS_VENDEUR: Onglet[] = ["ventes", "clients", "achats", "tresorerie"];
 
 const VENTES: EntreeMenu[] = [
   { nom: "Journal des ventes", detail: "Ventes validées, jour par jour", ecran: () => <HistoriqueVentes /> },
@@ -61,6 +66,17 @@ const CLIENTS: EntreeMenu[] = [ANNUAIRE, DETTES, VENTES_CLIENTS];
 /** Trésorerie d'un responsable ou d'un caissier : son seul compte (l'admin voit tous les comptes). */
 const TRESORERIE_VENDEUR: EntreeMenu[] = [
   { nom: "Mon compte", detail: "Solde dû, versements et ventes", ecran: () => <MonCompte /> },
+];
+
+/** Réapprovisionnement : tout utilisateur commande et clôt ; l'admin fixe seuils et fournisseurs. */
+const ACHATS_VENDEUR: EntreeMenu[] = [
+  { nom: "À commander", detail: "Sous le stock min, par fournisseur", ecran: () => <ACommander /> },
+  { nom: "Commandes", detail: "En cours et closes", ecran: () => <Commandes /> },
+];
+const ACHATS: EntreeMenu[] = [
+  ...ACHATS_VENDEUR,
+  { nom: "Produits", detail: "Stock min, max et fournisseurs", ecran: () => <ProduitsAppro /> },
+  { nom: "Fournisseurs", detail: "Coordonnées pour les commandes", ecran: () => <Fournisseurs /> },
 ];
 
 const PARAMETRES: EntreeMenu[] = [
@@ -128,6 +144,9 @@ export function EcranAdministration({ onQuitter }: { onQuitter: () => void }) {
           <RubriqueAvecMenu titre="Ventes" onglet="ventes" entrees={admin ? VENTES : VENTES_VENDEUR} />
         )}
         {onglet === "clients" && <RubriqueAvecMenu titre="Clients" onglet="clients" entrees={CLIENTS} />}
+        {onglet === "achats" && (
+          <RubriqueAvecMenu titre="Achats" onglet="achats" entrees={admin ? ACHATS : ACHATS_VENDEUR} />
+        )}
         {onglet === "tresorerie" &&
           (admin ? (
             <CaissePrincipale />

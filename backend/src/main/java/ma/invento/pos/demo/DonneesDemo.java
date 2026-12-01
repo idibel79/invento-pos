@@ -4,7 +4,13 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import ma.invento.pos.achat.api.AchatDtos.ApprovisionnementCommande;
+import ma.invento.pos.achat.api.AchatDtos.FournisseurCommande;
+import ma.invento.pos.achat.application.CommandeService;
+import ma.invento.pos.achat.application.FournisseurService;
 import ma.invento.pos.caisse.application.CaisseService;
 import ma.invento.pos.caisse.infrastructure.CaisseRepository;
 import ma.invento.pos.catalogue.api.CatalogueDtos.ProduitCommande;
@@ -70,6 +76,8 @@ public class DonneesDemo {
     private final MouvementStockRepository mouvements;
     private final TresorerieService tresorerie;
     private final ClientService clients;
+    private final FournisseurService fournisseurs;
+    private final CommandeService approvisionnement;
     private final ParametreService parametres;
     private final CodeSecoursRepository codesSecours;
     private final PasswordEncoder encoder;
@@ -86,6 +94,8 @@ public class DonneesDemo {
             MouvementStockRepository mouvements,
             TresorerieService tresorerie,
             ClientService clients,
+            FournisseurService fournisseurs,
+            CommandeService approvisionnement,
             ParametreService parametres,
             CodeSecoursRepository codesSecours,
             PasswordEncoder encoder,
@@ -100,6 +110,8 @@ public class DonneesDemo {
         this.mouvements = mouvements;
         this.tresorerie = tresorerie;
         this.clients = clients;
+        this.fournisseurs = fournisseurs;
+        this.approvisionnement = approvisionnement;
         this.parametres = parametres;
         this.codesSecours = codesSecours;
         this.encoder = encoder;
@@ -113,6 +125,7 @@ public class DonneesDemo {
         if (caisses.count() == 0) creerBase();
         creerTresorerieSiVide();
         creerClientsSiVide();
+        creerFournisseursSiVide();
         codesSecours.supprimerCodesNonUtilises();
         codesSecours.save(new CodeSecours(
                 encoder.encode(PolitiqueSecrets.normaliserCodeSecours(CODE_SECOURS)), Instant.now(clock)));
@@ -204,6 +217,65 @@ public class DonneesDemo {
             log.info("Entreprise de démo ajoutée à l'annuaire.");
         }
     }
+
+    /**
+     * Trois fournisseurs (dont un sans email, commandé par téléphone) et des stocks min / max sur les
+     * produits de démo : DEMO-003, 005, 007 et 008 sont à commander. Aussi sur une base conservée sans
+     * fournisseur ; les produits de démo absents sont ignorés.
+     */
+    private void creerFournisseursSiVide() {
+        if (!fournisseurs.lister(true).isEmpty()) return;
+        long adminId = utilisateurs.findByRole(Role.ADMIN).orElseThrow().getId();
+        long sothema = fournisseurs
+                .creer(
+                        new FournisseurCommande(
+                                "Sothema Distribution",
+                                "05 22 33 44 55",
+                                "commandes@sothema-demo.ma",
+                                "Karim",
+                                "Zone industrielle, Casablanca",
+                                "Livraison sous 48 h",
+                                true),
+                        adminId)
+                .id();
+        long para = fournisseurs
+                .creer(
+                        new FournisseurCommande(
+                                "Para Maroc", "07 00 11 22 33", "ventes@paramaroc-demo.ma", null, "Rabat", null, true),
+                        adminId)
+                .id();
+        long atlas = fournisseurs
+                .creer(
+                        new FournisseurCommande(
+                                "Grossiste Atlas",
+                                "05 37 77 88 99",
+                                null,
+                                "Hamid",
+                                null,
+                                "Commande par téléphone",
+                                true),
+                        adminId)
+                .id();
+        Map<String, Long> ids = produits.findAllBy().stream()
+                .filter(p -> p.getPid().startsWith("DEMO-"))
+                .collect(Collectors.toMap(Produit::getPid, Produit::getId));
+        List<SeuilsDemo> seuils = List.of(
+                new SeuilsDemo("DEMO-001", 20, 150, sothema, List.of()),
+                new SeuilsDemo("DEMO-002", 10, 80, sothema, List.of(atlas)),
+                new SeuilsDemo("DEMO-003", 30, 60, sothema, List.of(atlas)),
+                new SeuilsDemo("DEMO-005", 15, 40, para, List.of()),
+                new SeuilsDemo("DEMO-007", 5, 30, sothema, List.of(atlas)),
+                new SeuilsDemo("DEMO-008", 3, 20, para, List.of(atlas)));
+        for (SeuilsDemo s : seuils) {
+            Long id = ids.get(s.pid());
+            if (id == null) continue;
+            approvisionnement.modifierApprovisionnement(
+                    id, new ApprovisionnementCommande(s.min(), s.max(), s.principal(), s.autres()), adminId);
+        }
+        log.info("Fournisseurs et stocks min de démo créés.");
+    }
+
+    private record SeuilsDemo(String pid, int min, int max, long principal, List<Long> autres) {}
 
     private static ClientCommande particulier(String nom, String telephone, String note) {
         return new ClientCommande(

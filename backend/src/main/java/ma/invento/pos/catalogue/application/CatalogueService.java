@@ -13,6 +13,7 @@ import ma.invento.pos.catalogue.api.CatalogueDtos.TvaDto;
 import ma.invento.pos.catalogue.domain.Categorie;
 import ma.invento.pos.catalogue.domain.FicheProduit;
 import ma.invento.pos.catalogue.domain.Produit;
+import ma.invento.pos.catalogue.domain.SeuilsStock;
 import ma.invento.pos.catalogue.domain.Zone;
 import ma.invento.pos.catalogue.infrastructure.CategorieRepository;
 import ma.invento.pos.catalogue.infrastructure.ProduitRepository;
@@ -24,6 +25,7 @@ import ma.invento.pos.journal.application.JournalService;
 import ma.invento.pos.journal.domain.ActionJournal;
 import ma.invento.pos.shared.api.PageResponse;
 import ma.invento.pos.shared.domain.ConflitException;
+import ma.invento.pos.shared.domain.RegleMetierException;
 import ma.invento.pos.shared.domain.RessourceIntrouvableException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -168,6 +170,9 @@ public class CatalogueService {
 
     /** Le taux de marge vient de l'import Sobrus et n'est pas saisi par l'admin : on le conserve. */
     private FicheProduit fiche(ProduitCommande c, BigDecimal tauxMarge) {
+        SeuilsStock.erreur(c.stockMin(), c.stockMax()).ifPresent(erreur -> {
+            throw new RegleMetierException(erreur);
+        });
         return new FicheProduit(
                 c.designation().trim(),
                 categories
