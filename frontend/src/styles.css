@@ -5193,3 +5193,631 @@ button.filtre-compact {
   color: var(--texte-fort);
   font-weight: 600;
 }
+
+/* Paramètres › Fournisseurs : même tableau que l'annuaire des clients. */
+.fournisseurs-tableau .clients-ligne {
+  grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.3fr) 80px 110px;
+}
+
+/* Achats : À commander (un bloc par fournisseur), Commandes, Produits. */
+.achats-ecran {
+  width: min(1100px, 100%);
+}
+
+.achats-vide {
+  padding: 24px 16px;
+  border: 1px dashed var(--bordure-forte);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.achats-groupe {
+  border: 1px solid var(--bordure-carte);
+  border-radius: 6px;
+  background: var(--carte);
+}
+
+.achats-groupe-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 13px;
+}
+
+.achats-groupe-tete > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.achats-groupe-tete .bouton {
+  flex-shrink: 0;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.achats-groupe-nom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--texte-fort);
+}
+
+.achats-note {
+  margin: 4px 0 0;
+}
+
+.achats-ligne,
+.achats-produits-ligne {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.achats-ligne {
+  grid-template-columns: 24px minmax(0, 1fr) 64px 90px 90px minmax(0, 200px);
+}
+
+.achats-produits-ligne {
+  grid-template-columns: minmax(0, 1fr) 70px 70px 70px minmax(0, 240px);
+}
+
+.achats-ligne:last-child,
+.achats-produits-ligne:last-child {
+  border-bottom: 0;
+}
+
+.achats-ligne.clients-entete,
+.achats-produits-ligne.clients-entete {
+  min-height: 36px;
+  border-radius: 0;
+}
+
+.achats-ligne.inactive > span:not(:first-child) {
+  opacity: 0.55;
+}
+
+.achats-produits-ligne.cliquable {
+  cursor: pointer;
+}
+
+.achats-produits-ligne.cliquable:hover {
+  background: var(--accent-doux);
+}
+
+.achats-produit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.achats-produit .lien-nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--designation);
+  font-weight: 500;
+}
+
+.achats-pid {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.achats-quantite {
+  width: 72px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 6px;
+  background: var(--champ);
+  color: var(--texte);
+  font: inherit;
+  text-align: right;
+}
+
+.achats-quantite.champ-invalide {
+  border-color: var(--danger);
+  background: var(--danger-fond);
+}
+
+.achats-choix {
+  width: 100%;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 6px;
+  background: var(--champ);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+}
+
+.achats-recap {
+  display: grid;
+  gap: 4px;
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 14px;
+}
+
+.achats-recap li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.achats-recap-quantite {
+  min-width: 56px;
+  text-align: right;
+  font-weight: 600;
+}
+
+.achats-recap-commande {
+  max-height: none;
+  padding: 10px 14px;
+}
+
+.achats-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.appro-autres {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 1023px) {
+  .achats-ligne {
+    grid-template-columns: 24px minmax(0, 1fr) 56px 80px 80px;
+  }
+
+  .achats-ligne > :nth-child(6) {
+    grid-column: 2 / -1;
+  }
+}
+
+/* À commander, proposition A : fournisseurs à gauche, produits du fournisseur choisi à droite. */
+.achats-a {
+  width: min(1240px, 100%);
+}
+
+.achats-a-corps {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.achats-a-gauche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.achats-a-recherche {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.achats-a-liste {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bordure-carte);
+  border-radius: 6px;
+  background: var(--carte);
+  overflow: hidden;
+}
+
+.achats-a-fournisseur {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--bordure);
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.achats-a-fournisseur:last-child {
+  border-bottom: 0;
+}
+
+.achats-a-fournisseur:hover {
+  background: var(--accent-doux);
+}
+
+.achats-a-fournisseur[aria-current="true"] {
+  background: var(--accent-doux);
+  box-shadow: inset 3px 0 0 var(--primaire);
+}
+
+.achats-a-fournisseur-texte {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.achats-a-fournisseur-nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.achats-a-fournisseur[aria-current="true"] .achats-a-fournisseur-nom {
+  color: var(--primaire);
+}
+
+.achats-a-fournisseur-detail {
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.achats-a-nombre {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.achats-a-sans {
+  background: var(--alerte-fond);
+}
+
+.achats-a-sans .achats-a-fournisseur-nom,
+.achats-a-sans .achats-a-fournisseur-detail,
+.achats-a-sans .achats-a-nombre,
+.achats-a-sans[aria-current="true"] .achats-a-fournisseur-nom {
+  color: var(--alerte-texte);
+}
+
+.achats-a-sans[aria-current="true"] {
+  background: var(--alerte-fond);
+  box-shadow: inset 3px 0 0 var(--alerte);
+}
+
+.achats-a-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.achats-a-panneau {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
+  border: 1px solid var(--bordure-carte);
+  border-radius: 6px;
+  background: var(--carte);
+  overflow: hidden;
+}
+
+.achats-a-panneau-tete {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 13px;
+}
+
+.achats-a-panneau-sans {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.achats-a-panneau-sans > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Le tableau défile, l'en-tête des colonnes et le pied (total, envoi) restent visibles. */
+.achats-a-defile {
+  max-height: calc(var(--hauteur-ecran) - 300px);
+  min-height: 160px;
+  overflow-y: auto;
+}
+
+.achats-a-defile .clients-entete {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.achats-a-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--bordure);
+  background: var(--fond);
+}
+
+.achats-a-pied .bouton {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.achats-a-total {
+  flex-grow: 1;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.achats-a-total strong {
+  color: var(--texte);
+}
+
+.achats-a-filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.achats-a-filtre select {
+  height: 36px;
+  max-width: 260px;
+  padding: 0 8px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 6px;
+  background: var(--champ);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+}
+
+.achats-a-message {
+  margin: 10px 16px 0;
+}
+
+.achats-sans-ligne {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 200px) 64px 90px;
+  gap: 12px;
+  align-items: center;
+  min-height: 42px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.achats-sans-ligne:last-child {
+  border-bottom: 0;
+}
+
+.achats-sans-ligne.clients-entete {
+  min-height: 36px;
+  border-radius: 0;
+}
+
+.achats-a .achats-tableau .clients-entete {
+  border-radius: 0;
+}
+
+@media (max-width: 1023px) {
+  .achats-a-corps {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .achats-a-gauche {
+    width: auto;
+  }
+}
+
+.achats-a-raison {
+  display: block;
+  font-size: 12px;
+}
+
+/* Tableau de vente : stock min et max ; le min passe en rouge quand le produit est à commander. */
+.ligne-produit-seuil {
+  color: var(--gris);
+  font-variant-numeric: tabular-nums;
+}
+
+.ligne-produit-seuil.seuil-atteint {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Notification de la barre de caisse : produits au stock min ou en dessous. */
+.barre-a-commander {
+  border-color: var(--barre-attente-bordure);
+  background: var(--barre-attente-fond);
+  color: var(--barre-attente-texte);
+  font-weight: 600;
+}
+
+/* Commandes, proposition A : tableau compact à gauche, détail de la commande choisie à droite. */
+.commandes-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.commandes-filtres .clients-recherche {
+  height: 36px;
+  font-size: 14px;
+}
+
+.commandes-tableau {
+  flex-grow: 1;
+  min-width: 0;
+  border: 1px solid var(--bordure-carte);
+  border-radius: 6px;
+  background: var(--carte);
+  overflow: hidden;
+}
+
+.commandes-ligne {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 120px 70px 64px 90px 90px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 4px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--bordure);
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+button.commandes-ligne {
+  cursor: pointer;
+}
+
+button.commandes-ligne:hover {
+  background: var(--accent-doux);
+}
+
+.commandes-ligne[aria-current="true"] {
+  background: var(--accent-doux);
+  box-shadow: inset 3px 0 0 var(--primaire);
+}
+
+.commandes-ligne:last-child {
+  border-bottom: 0;
+}
+
+.commandes-ligne.clients-entete {
+  min-height: 36px;
+  border-radius: 0;
+}
+
+.commandes-numero {
+  font-weight: 600;
+}
+
+.commandes-fournisseur {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.commandes-fournisseur .lien-nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--designation);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.commandes-retard {
+  color: var(--alerte);
+  font-weight: 600;
+}
+
+.commandes-detail {
+  flex-grow: 0;
+  width: 420px;
+  flex-shrink: 0;
+}
+
+.commandes-detail .achats-groupe-nom {
+  flex-wrap: wrap;
+}
+
+.commandes-produit {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 14px;
+}
+
+.commandes-produit.clients-entete {
+  border-radius: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.commandes-produit .lien-nom {
+  color: var(--designation);
+  font-weight: 500;
+}
+
+.commandes-total {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.commandes-pied {
+  justify-content: flex-end;
+}
+
+.commandes-explication {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+
+@media (max-width: 1023px) {
+  .commandes-detail {
+    width: auto;
+  }
+
+  .commandes-ligne {
+    grid-template-columns: 40px minmax(0, 1fr) 60px 90px 90px;
+  }
+
+  .commandes-ligne > :nth-child(3),
+  .commandes-ligne > :nth-child(5) {
+    display: none;
+  }
+}

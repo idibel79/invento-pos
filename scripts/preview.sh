@@ -38,13 +38,20 @@ main() {
 
     echo "==> PostgreSQL (docker compose, service db)"
     docker compose up -d --wait db
+    # Les bons de commande partent vers Mailpit (http://localhost:8025) : rien n'est envoyé pour de vrai.
+    local smtp=()
+    if docker compose --profile apercu up -d mail > /dev/null 2>&1; then
+        smtp=(POS_SMTP_HOST=localhost POS_SMTP_PORT=1025 POS_SMTP_STARTTLS=false POS_SMTP_FROM=commandes@boutique-demo.ma)
+    else
+        echo "    Mailpit indisponible : l'envoi d'email sera désactivé."
+    fi
     preparer_base "$garder"
     installer_front
 
     mkdir -p .preview
     echo "==> API Spring Boot (profils dev + demo), journal : .preview/backend.log"
     set -m # l'API dans son propre groupe de processus, pour l'arrêter avec ses enfants
-    (cd backend && POS_DB_URL="jdbc:postgresql://localhost:5432/$BASE" SPRING_PROFILES_ACTIVE=dev,demo \
+    (cd backend && for v in ${smtp[@]+"${smtp[@]}"}; do export "$v"; done && POS_DB_URL="jdbc:postgresql://localhost:5432/$BASE" SPRING_PROFILES_ACTIVE=dev,demo \
         exec ./mvnw -q spring-boot:run) > .preview/backend.log 2>&1 &
     BACKEND_PID=$!
     set +m
@@ -137,7 +144,8 @@ afficher_comptes() {
     responsable  Caisse 1 et Caisse 2, PIN 1234
     caissier     Caisse 1
   8 produits (DEMO-001 à DEMO-008), codes-barres 6118000010019, ...026, ... ;
-  DEMO-007 presque épuisé (2), DEMO-008 en rupture.
+  DEMO-007 presque épuisé (2), DEMO-008 en rupture ; fournisseurs et stocks min de démo.
+  Emails envoyés (bons de commande) : http://localhost:8025
 
 TEXTE
 }

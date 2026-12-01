@@ -155,10 +155,72 @@
         }
       }
     },
+    "/api/v1/fournisseurs/{id}" : {
+      "put" : {
+        "tags" : [ "fournisseur-controller" ],
+        "operationId" : "modifier_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FournisseurCommande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FournisseurDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "fournisseur-controller" ],
+        "operationId" : "supprimer",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuppressionFournisseurDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clients/{id}" : {
       "put" : {
         "tags" : [ "client-controller" ],
-        "operationId" : "modifier_3",
+        "operationId" : "modifier_4",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -193,7 +255,7 @@
       },
       "delete" : {
         "tags" : [ "client-controller" ],
-        "operationId" : "supprimer",
+        "operationId" : "supprimer_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -220,7 +282,7 @@
     "/api/v1/caisses/{id}" : {
       "put" : {
         "tags" : [ "caisse-controller" ],
-        "operationId" : "modifier_4",
+        "operationId" : "modifier_5",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -255,7 +317,7 @@
       },
       "delete" : {
         "tags" : [ "caisse-controller" ],
-        "operationId" : "supprimer_1",
+        "operationId" : "supprimer_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -268,6 +330,43 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/produits/{id}" : {
+      "put" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "modifier_6",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApprovisionnementCommande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProduitApproDto"
+                }
+              }
+            }
           }
         }
       }
@@ -1159,10 +1258,66 @@
         }
       }
     },
+    "/api/v1/fournisseurs" : {
+      "get" : {
+        "tags" : [ "fournisseur-controller" ],
+        "operationId" : "lister_1",
+        "parameters" : [ {
+          "name" : "inactifs",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FournisseurDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "fournisseur-controller" ],
+        "operationId" : "creer_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FournisseurCommande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FournisseurDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clients" : {
       "get" : {
         "tags" : [ "client-controller" ],
-        "operationId" : "lister_1",
+        "operationId" : "lister_2",
         "parameters" : [ {
           "name" : "recherche",
           "in" : "query",
@@ -1199,7 +1354,7 @@
       },
       "post" : {
         "tags" : [ "client-controller" ],
-        "operationId" : "creer_2",
+        "operationId" : "creer_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1348,7 +1503,7 @@
     "/api/v1/caisses" : {
       "get" : {
         "tags" : [ "caisse-controller" ],
-        "operationId" : "lister_2",
+        "operationId" : "lister_3",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1367,7 +1522,7 @@
       },
       "post" : {
         "tags" : [ "caisse-controller" ],
-        "operationId" : "creer_3",
+        "operationId" : "creer_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1560,6 +1715,127 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CodeSecoursDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/produits/fournisseur" : {
+      "post" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "associer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssociationFournisseur"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssociationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/commandes" : {
+      "get" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "commandes",
+        "parameters" : [ {
+          "name" : "statut",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EN_COURS", "RECUE", "ANNULEE" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CommandeFournisseurDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "envoyer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleCommandeFournisseur"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandeFournisseurDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/cloture" : {
+      "post" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "clore",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClotureCommandeFournisseur"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandeFournisseurDto"
                 }
               }
             }
@@ -1982,7 +2258,7 @@
     "/api/v1/remises" : {
       "get" : {
         "tags" : [ "journal-remises-controller" ],
-        "operationId" : "lister_3",
+        "operationId" : "lister_4",
         "parameters" : [ {
           "name" : "jour",
           "in" : "query",
@@ -2167,7 +2443,7 @@
     "/api/v1/journal" : {
       "get" : {
         "tags" : [ "journal-controller" ],
-        "operationId" : "lister_4",
+        "operationId" : "lister_5",
         "parameters" : [ {
           "name" : "page",
           "in" : "query",
@@ -2217,7 +2493,7 @@
     "/api/v1/historique-ventes" : {
       "get" : {
         "tags" : [ "historique-ventes-controller" ],
-        "operationId" : "lister_5",
+        "operationId" : "lister_6",
         "parameters" : [ {
           "name" : "jour",
           "in" : "query",
@@ -2492,6 +2768,112 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UtilisateurDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/produits" : {
+      "get" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "produits",
+        "parameters" : [ {
+          "name" : "recherche",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "taille",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseProduitApproDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/envoi" : {
+      "get" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "envoi",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvoiDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/a-commander" : {
+      "get" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "aCommander",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProduitACommanderDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvisionnement/a-commander/nombre" : {
+      "get" : {
+        "tags" : [ "commande-controller" ],
+        "operationId" : "nombreACommander",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NombreDto"
                 }
               }
             }
@@ -2888,6 +3270,79 @@
         },
         "required" : [ "boutiqueAdresse", "boutiqueEmail", "boutiqueIce", "boutiqueIf", "boutiqueNom", "boutiquePatente", "boutiqueRc", "boutiqueTelephone", "fuseauHoraire", "ticketMessage" ]
       },
+      "FournisseurCommande" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "telephone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "contact" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "adresse" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "actif" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "FournisseurDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "telephone" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "contact" : {
+            "type" : [ "string", "null" ]
+          },
+          "adresse" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "actif" : {
+            "type" : "boolean"
+          },
+          "produits" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "actif", "adresse", "contact", "email", "id", "nom", "note", "produits", "telephone" ]
+      },
       "ClientCommande" : {
         "type" : "object",
         "properties" : {
@@ -3037,6 +3492,92 @@
           }
         },
         "required" : [ "active", "id", "nom" ]
+      },
+      "ApprovisionnementCommande" : {
+        "type" : "object",
+        "properties" : {
+          "stockMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stockMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fournisseurPrincipalId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "autresFournisseurIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "autresFournisseurIds" ]
+      },
+      "FournisseurProduitDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "principal" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "id", "nom", "principal" ]
+      },
+      "ProduitApproDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pid" : {
+            "type" : "string"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "stock" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stockMin" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "stockMax" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "enCommande" : {
+            "type" : "boolean"
+          },
+          "fournisseurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FournisseurProduitDto"
+            }
+          }
+        },
+        "required" : [ "categorie", "designation", "enCommande", "fournisseurs", "id", "pid", "stock", "stockMax", "stockMin" ]
       },
       "ReferenceCommande" : {
         "type" : "object",
@@ -4140,6 +4681,160 @@
         },
         "required" : [ "codeSecours" ]
       },
+      "AssociationFournisseur" : {
+        "type" : "object",
+        "properties" : {
+          "fournisseurId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "produitIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "maxItems" : 20000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "fournisseurId", "produitIds" ]
+      },
+      "AssociationDto" : {
+        "type" : "object",
+        "properties" : {
+          "produits" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "produits" ]
+      },
+      "LigneNouvelleCommande" : {
+        "type" : "object",
+        "properties" : {
+          "produitId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quantite" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "produitId" ]
+      },
+      "NouvelleCommandeFournisseur" : {
+        "type" : "object",
+        "properties" : {
+          "fournisseurId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "type" : "boolean"
+          },
+          "adresse" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneNouvelleCommande"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "fournisseurId", "lignes" ]
+      },
+      "CommandeFournisseurDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fournisseurId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fournisseur" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "EN_COURS", "RECUE", "ANNULEE" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ],
+            "description" : "Adresse du bon envoyé, absente si commandé autrement"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "envoyeePar" : {
+            "type" : "string"
+          },
+          "envoyeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "closePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "closeLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneCommandeFournisseurDto"
+            }
+          }
+        },
+        "required" : [ "closeLe", "closePar", "email", "envoyeeLe", "envoyeePar", "fournisseur", "fournisseurId", "id", "lignes", "note", "statut" ]
+      },
+      "LigneCommandeFournisseurDto" : {
+        "type" : "object",
+        "properties" : {
+          "produitId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pid" : {
+            "type" : "string"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "designation", "pid", "produitId", "quantite" ]
+      },
+      "ClotureCommandeFournisseur" : {
+        "type" : "object",
+        "properties" : {
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "EN_COURS", "RECUE", "ANNULEE" ]
+          }
+        },
+        "required" : [ "statut" ]
+      },
       "IdentifiantProposeDto" : {
         "type" : "object",
         "properties" : {
@@ -4676,7 +5371,7 @@
           },
           "action" : {
             "type" : "string",
-            "enum" : [ "INSTALLATION_ADMIN", "CONNEXION_ECHOUEE", "COMPTE_VERROUILLE", "MOT_DE_PASSE_CHANGE", "CODE_SECOURS_UTILISE", "CODE_SECOURS_RENOUVELE", "REINITIALISATION_ADMIN_COMMANDE", "UTILISATEUR_CREE", "UTILISATEUR_MODIFIE", "MOT_DE_PASSE_REINITIALISE", "PIN_DEFINI", "CAISSE_CREEE", "CAISSE_MODIFIEE", "CAISSE_SUPPRIMEE", "PARAMETRE_MODIFIE", "PRODUIT_CREE", "PRODUIT_MODIFIE", "IMPORT_CATALOGUE", "SESSION_OUVERTE", "SESSION_CLOTUREE", "SESSION_CLOTUREE_D_OFFICE", "SESSION_COMPTEE", "CAISSE_PRINCIPALE_ALIMENTEE", "CAISSE_PRINCIPALE_RETRAIT", "VERSEMENT_ENVOYE", "VERSEMENT_VALIDE", "VERSEMENT_REFUSE", "VERSEMENT_ANNULE", "COMPTE_AJUSTE", "REMISE_AUTORISEE", "CLIENT_CREE", "CLIENT_MODIFIE", "CLIENT_SUPPRIME", "DETTE_ENCAISSEE", "DETTE_REMBOURSEMENT_ANNULE", "FACTURE_EMISE" ]
+            "enum" : [ "INSTALLATION_ADMIN", "CONNEXION_ECHOUEE", "COMPTE_VERROUILLE", "MOT_DE_PASSE_CHANGE", "CODE_SECOURS_UTILISE", "CODE_SECOURS_RENOUVELE", "REINITIALISATION_ADMIN_COMMANDE", "UTILISATEUR_CREE", "UTILISATEUR_MODIFIE", "MOT_DE_PASSE_REINITIALISE", "PIN_DEFINI", "CAISSE_CREEE", "CAISSE_MODIFIEE", "CAISSE_SUPPRIMEE", "PARAMETRE_MODIFIE", "PRODUIT_CREE", "PRODUIT_MODIFIE", "IMPORT_CATALOGUE", "SESSION_OUVERTE", "SESSION_CLOTUREE", "SESSION_CLOTUREE_D_OFFICE", "SESSION_COMPTEE", "CAISSE_PRINCIPALE_ALIMENTEE", "CAISSE_PRINCIPALE_RETRAIT", "VERSEMENT_ENVOYE", "VERSEMENT_VALIDE", "VERSEMENT_REFUSE", "VERSEMENT_ANNULE", "COMPTE_AJUSTE", "REMISE_AUTORISEE", "CLIENT_CREE", "CLIENT_MODIFIE", "CLIENT_SUPPRIME", "DETTE_ENCAISSEE", "DETTE_REMBOURSEMENT_ANNULE", "FACTURE_EMISE", "FOURNISSEUR_CREE", "FOURNISSEUR_MODIFIE", "FOURNISSEUR_SUPPRIME", "COMMANDE_FOURNISSEUR_ENVOYEE", "COMMANDE_FOURNISSEUR_CLOSE" ]
           },
           "detail" : {
             "type" : [ "string", "null" ]
@@ -5006,6 +5701,103 @@
           }
         },
         "required" : [ "id", "nom", "prenom", "role", "seuilsRemise" ]
+      },
+      "PageResponseProduitApproDto" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProduitApproDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "contenu", "page", "taille", "totalElements", "totalPages" ]
+      },
+      "EnvoiDto" : {
+        "type" : "object",
+        "properties" : {
+          "emailConfigure" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "emailConfigure" ]
+      },
+      "ProduitACommanderDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pid" : {
+            "type" : "string"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "stock" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stockMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stockMax" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "quantiteProposee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fournisseurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FournisseurProduitDto"
+            }
+          }
+        },
+        "required" : [ "categorie", "designation", "fournisseurs", "id", "pid", "quantiteProposee", "stock", "stockMax", "stockMin" ]
+      },
+      "NombreDto" : {
+        "type" : "object",
+        "properties" : {
+          "produits" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "produits" ]
+      },
+      "SuppressionFournisseurDto" : {
+        "type" : "object",
+        "properties" : {
+          "supprime" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "supprime" ]
       },
       "SuppressionDto" : {
         "type" : "object",

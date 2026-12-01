@@ -82,3 +82,12 @@ pos:
     proxy-confiance: ${POS_PROXY_CONFIANCE:false}
   admin:
     mot-de-passe-initial: ${POS_ADMIN_INITIAL_PASSWORD:}
+  # Compte d'envoi des bons de commande (SMTP). Sans hôte, l'envoi par email est désactivé.
+  mail:
+    hote: ${POS_SMTP_HOST:}
+    port: ${POS_SMTP_PORT:587}
+    utilisateur: ${POS_SMTP_USER:}
+    mot-de-passe: ${POS_SMTP_PASSWORD:}
+    starttls: ${POS_SMTP_STARTTLS:true}
+    # Adresse d'expédition ; par défaut l'utilisateur SMTP.
+    expediteur: ${POS_SMTP_FROM:}

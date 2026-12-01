@@ -69,6 +69,8 @@ export function Catalogue({ onAjouter, onMessage }: Props) {
   const zone = useTailleRetenue("invento-pos.colonne-zone", 160);
   const categorie = useTailleRetenue("invento-pos.colonne-categorie", 140);
   const stock = useTailleRetenue("invento-pos.colonne-stock", 72);
+  const stockMin = useTailleRetenue("invento-pos.colonne-stock-min", 64);
+  const stockMax = useTailleRetenue("invento-pos.colonne-stock-max", 64);
   const pph = useTailleRetenue("invento-pos.colonne-pph", 110);
   const bornesCurseur = bornes.data && {
     min: Math.floor(bornes.data.min),
@@ -225,7 +227,7 @@ export function Catalogue({ onAjouter, onMessage }: Props) {
         className="tableau-produits"
         style={
           {
-            "--colonnes": `${designation[0]}px ${zone[0]}px ${categorie[0]}px ${stock[0]}px ${voirPph ? `${pph[0]}px ` : ""}minmax(110px, 1fr)`,
+            "--colonnes": `${designation[0]}px ${zone[0]}px ${categorie[0]}px ${stock[0]}px ${stockMin[0]}px ${stockMax[0]}px ${voirPph ? `${pph[0]}px ` : ""}minmax(110px, 1fr)`,
           } as CSSProperties
         }
       >
@@ -234,6 +236,8 @@ export function Catalogue({ onAjouter, onMessage }: Props) {
           <EnteteColonne libelle="Zone" taille={zone} min={80} tri={etatTri("zone")} />
           <EnteteColonne libelle="Catégorie" taille={categorie} min={80} tri={etatTri("categorie")} />
           <EnteteColonne libelle="Stock" taille={stock} min={72} aDroite tri={etatTri("stock")} />
+          <EnteteColonne libelle="Min" taille={stockMin} min={52} aDroite />
+          <EnteteColonne libelle="Max" taille={stockMax} min={52} aDroite />
           {voirPph && <EnteteColonne libelle="PPH" taille={pph} min={80} aDroite />}
           {/* Dernière colonne : elle occupe la place restante, sans poignée. */}
           <span className="entete-colonne a-droite" aria-sort={ariaTri(etatTri("ppv").ordre)}>
@@ -387,12 +391,14 @@ function LigneProduit({
       : stock <= 10
         ? "stock-moyen"
         : "stock-ok";
+  // Même règle que la liste « À commander » : le stock est descendu au stock min ou en dessous.
+  const aCommander = produit.stockMin != null && produit.stock <= produit.stockMin;
   return (
     <button
       type="button"
       className="ligne-produit"
       // Nom lu par les lecteurs d'écran : les cellules collées (« stock 2 » + « 34,60 DH ») seraient ambiguës.
-      aria-label={`${produit.designation}, ${produit.zone.nom}, ${produit.categorie.nom}, ${produit.enRupture ? "rupture" : `stock ${stock}`}, ${voirPph && produit.pph != null ? `PPH ${dh(produit.pph)}, ` : ""}${dh(produit.ppv)}`}
+      aria-label={`${produit.designation}, ${produit.zone.nom}, ${produit.categorie.nom}, ${produit.enRupture ? "rupture" : `stock ${stock}`}, ${aCommander ? `à commander, stock min ${produit.stockMin}, ` : ""}${voirPph && produit.pph != null ? `PPH ${dh(produit.pph)}, ` : ""}${dh(produit.ppv)}`}
       disabled={produit.enRupture}
       onClick={onChoisir}
     >
@@ -400,6 +406,10 @@ function LigneProduit({
       <span className="ligne-produit-zone">{produit.zone.nom}</span>
       <span className="ligne-produit-zone">{produit.categorie.nom}</span>
       <span className={`stock a-droite ${classeStock}`}>{produit.enRupture ? "Rupture" : stock}</span>
+      <span className={`a-droite ligne-produit-seuil${aCommander ? " seuil-atteint" : ""}`}>
+        {produit.stockMin ?? "—"}
+      </span>
+      <span className="a-droite ligne-produit-seuil">{produit.stockMax ?? "—"}</span>
       {voirPph && (
         <span className="ligne-produit-pph a-droite">{produit.pph == null ? "—" : dh(produit.pph)}</span>
       )}

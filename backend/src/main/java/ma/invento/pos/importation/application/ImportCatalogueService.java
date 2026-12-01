@@ -101,8 +101,9 @@ public class ImportCatalogueService {
             } else {
                 misAJour++;
             }
-            // Un produit désactivé par l'admin le reste après un réimport.
-            produit.modifierFiche(fiche(ligne, referentiels, produit.isActif()), maintenant);
+            // Un produit désactivé par l'admin le reste après un réimport ; un stock min ou max vide dans
+            // le fichier garde la valeur saisie dans la fiche.
+            produit.modifierFiche(fiche(ligne, referentiels, produit), maintenant);
             if (nouveau) produits.save(produit);
             int variation = produit.fixerStockImporte(ligne.stock(), maintenant);
             if (variation != 0) {
@@ -158,7 +159,7 @@ public class ImportCatalogueService {
         codesVoulus.forEach(Produit::remplacerCodesBarres);
     }
 
-    private static FicheProduit fiche(LigneCatalogue ligne, Referentiels referentiels, boolean actif) {
+    private static FicheProduit fiche(LigneCatalogue ligne, Referentiels referentiels, Produit produit) {
         return new FicheProduit(
                 ligne.designation(),
                 referentiels.categorie(ligne.categorie()),
@@ -167,10 +168,10 @@ public class ImportCatalogueService {
                 ligne.ppv(),
                 ligne.pph(),
                 ligne.tauxMarge(),
-                ligne.stockMin(),
-                ligne.stockMax(),
+                ligne.stockMin() != null ? ligne.stockMin() : produit.getStockMin(),
+                ligne.stockMax() != null ? ligne.stockMax() : produit.getStockMax(),
                 ligne.datePeremption(),
-                actif);
+                produit.isActif());
     }
 
     private static String reference(FichierCatalogue fichier, String nomFichier) {

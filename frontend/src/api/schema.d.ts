@@ -52,7 +52,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/clients/{id}": {
+    "/api/v1/fournisseurs/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -68,7 +68,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/caisses/{id}": {
+    "/api/v1/clients/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -79,6 +79,38 @@ export interface paths {
         put: operations["modifier_4"];
         post?: never;
         delete: operations["supprimer_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/caisses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["modifier_5"];
+        post?: never;
+        delete: operations["supprimer_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/produits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["modifier_6"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -468,7 +500,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/clients": {
+    "/api/v1/fournisseurs": {
         parameters: {
             query?: never;
             header?: never;
@@ -478,6 +510,22 @@ export interface paths {
         get: operations["lister_1"];
         put?: never;
         post: operations["creer_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lister_2"];
+        put?: never;
+        post: operations["creer_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -539,9 +587,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["lister_2"];
+        get: operations["lister_3"];
         put?: never;
-        post: operations["creer_3"];
+        post: operations["creer_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -654,6 +702,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["nouveauCodeSecours"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/produits/fournisseur": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["associer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/commandes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["commandes"];
+        put?: never;
+        post: operations["envoyer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/commandes/{id}/cloture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["clore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -859,7 +955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["lister_3"];
+        get: operations["lister_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -923,7 +1019,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["lister_4"];
+        get: operations["lister_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -939,7 +1035,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["lister_5"];
+        get: operations["lister_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1052,6 +1148,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["moi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/produits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["produits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/envoi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["envoi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/a-commander": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["aCommander"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvisionnement/a-commander/nombre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["nombreACommander"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1188,6 +1348,28 @@ export interface components {
             ticketMessage: string;
             fuseauHoraire: string;
         };
+        FournisseurCommande: {
+            nom?: string;
+            telephone?: string;
+            email?: string;
+            contact?: string;
+            adresse?: string;
+            note?: string;
+            actif?: boolean;
+        };
+        FournisseurDto: {
+            /** Format: int64 */
+            id: number;
+            nom: string;
+            telephone: string | null;
+            email: string | null;
+            contact: string | null;
+            adresse: string | null;
+            note: string | null;
+            actif: boolean;
+            /** Format: int32 */
+            produits: number;
+        };
         ClientCommande: {
             /** @enum {string|null} */
             type?: "PARTICULIER" | "ENTREPRISE" | null;
@@ -1236,6 +1418,37 @@ export interface components {
             id: number;
             nom: string;
             active: boolean;
+        };
+        ApprovisionnementCommande: {
+            /** Format: int32 */
+            stockMin?: number;
+            /** Format: int32 */
+            stockMax?: number;
+            /** Format: int64 */
+            fournisseurPrincipalId?: number;
+            autresFournisseurIds: number[];
+        };
+        FournisseurProduitDto: {
+            /** Format: int64 */
+            id: number;
+            nom: string;
+            email: string | null;
+            principal: boolean;
+        };
+        ProduitApproDto: {
+            /** Format: int64 */
+            id: number;
+            pid: string;
+            designation: string;
+            categorie: string;
+            /** Format: int32 */
+            stock: number;
+            /** Format: int32 */
+            stockMin: number | null;
+            /** Format: int32 */
+            stockMax: number | null;
+            enCommande: boolean;
+            fournisseurs: components["schemas"]["FournisseurProduitDto"][];
         };
         ReferenceCommande: {
             nom: string;
@@ -1615,6 +1828,60 @@ export interface components {
         CodeSecoursDto: {
             codeSecours: string;
         };
+        AssociationFournisseur: {
+            /** Format: int64 */
+            fournisseurId: number;
+            produitIds: number[];
+        };
+        AssociationDto: {
+            /** Format: int32 */
+            produits: number;
+        };
+        LigneNouvelleCommande: {
+            /** Format: int64 */
+            produitId: number;
+            /** Format: int32 */
+            quantite?: number;
+        };
+        NouvelleCommandeFournisseur: {
+            /** Format: int64 */
+            fournisseurId: number;
+            email?: boolean;
+            adresse?: string;
+            note?: string;
+            lignes: components["schemas"]["LigneNouvelleCommande"][];
+        };
+        CommandeFournisseurDto: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            fournisseurId: number;
+            fournisseur: string;
+            /** @enum {string} */
+            statut: "EN_COURS" | "RECUE" | "ANNULEE";
+            /** @description Adresse du bon envoyé, absente si commandé autrement */
+            email: string | null;
+            note: string | null;
+            envoyeePar: string;
+            /** Format: date-time */
+            envoyeeLe: string;
+            closePar: string | null;
+            /** Format: date-time */
+            closeLe: string | null;
+            lignes: components["schemas"]["LigneCommandeFournisseurDto"][];
+        };
+        LigneCommandeFournisseurDto: {
+            /** Format: int64 */
+            produitId: number;
+            pid: string;
+            designation: string;
+            /** Format: int32 */
+            quantite: number;
+        };
+        ClotureCommandeFournisseur: {
+            /** @enum {string} */
+            statut: "EN_COURS" | "RECUE" | "ANNULEE";
+        };
         IdentifiantProposeDto: {
             login: string;
         };
@@ -1820,7 +2087,7 @@ export interface components {
             /** Format: int64 */
             utilisateurId: number | null;
             /** @enum {string} */
-            action: "INSTALLATION_ADMIN" | "CONNEXION_ECHOUEE" | "COMPTE_VERROUILLE" | "MOT_DE_PASSE_CHANGE" | "CODE_SECOURS_UTILISE" | "CODE_SECOURS_RENOUVELE" | "REINITIALISATION_ADMIN_COMMANDE" | "UTILISATEUR_CREE" | "UTILISATEUR_MODIFIE" | "MOT_DE_PASSE_REINITIALISE" | "PIN_DEFINI" | "CAISSE_CREEE" | "CAISSE_MODIFIEE" | "CAISSE_SUPPRIMEE" | "PARAMETRE_MODIFIE" | "PRODUIT_CREE" | "PRODUIT_MODIFIE" | "IMPORT_CATALOGUE" | "SESSION_OUVERTE" | "SESSION_CLOTUREE" | "SESSION_CLOTUREE_D_OFFICE" | "SESSION_COMPTEE" | "CAISSE_PRINCIPALE_ALIMENTEE" | "CAISSE_PRINCIPALE_RETRAIT" | "VERSEMENT_ENVOYE" | "VERSEMENT_VALIDE" | "VERSEMENT_REFUSE" | "VERSEMENT_ANNULE" | "COMPTE_AJUSTE" | "REMISE_AUTORISEE" | "CLIENT_CREE" | "CLIENT_MODIFIE" | "CLIENT_SUPPRIME" | "DETTE_ENCAISSEE" | "DETTE_REMBOURSEMENT_ANNULE" | "FACTURE_EMISE";
+            action: "INSTALLATION_ADMIN" | "CONNEXION_ECHOUEE" | "COMPTE_VERROUILLE" | "MOT_DE_PASSE_CHANGE" | "CODE_SECOURS_UTILISE" | "CODE_SECOURS_RENOUVELE" | "REINITIALISATION_ADMIN_COMMANDE" | "UTILISATEUR_CREE" | "UTILISATEUR_MODIFIE" | "MOT_DE_PASSE_REINITIALISE" | "PIN_DEFINI" | "CAISSE_CREEE" | "CAISSE_MODIFIEE" | "CAISSE_SUPPRIMEE" | "PARAMETRE_MODIFIE" | "PRODUIT_CREE" | "PRODUIT_MODIFIE" | "IMPORT_CATALOGUE" | "SESSION_OUVERTE" | "SESSION_CLOTUREE" | "SESSION_CLOTUREE_D_OFFICE" | "SESSION_COMPTEE" | "CAISSE_PRINCIPALE_ALIMENTEE" | "CAISSE_PRINCIPALE_RETRAIT" | "VERSEMENT_ENVOYE" | "VERSEMENT_VALIDE" | "VERSEMENT_REFUSE" | "VERSEMENT_ANNULE" | "COMPTE_AJUSTE" | "REMISE_AUTORISEE" | "CLIENT_CREE" | "CLIENT_MODIFIE" | "CLIENT_SUPPRIME" | "DETTE_ENCAISSEE" | "DETTE_REMBOURSEMENT_ANNULE" | "FACTURE_EMISE" | "FOURNISSEUR_CREE" | "FOURNISSEUR_MODIFIE" | "FOURNISSEUR_SUPPRIME" | "COMMANDE_FOURNISSEUR_ENVOYEE" | "COMMANDE_FOURNISSEUR_CLOSE";
             detail: string | null;
             /** Format: date-time */
             creeLe: string;
@@ -1942,6 +2209,43 @@ export interface components {
             /** @enum {string} */
             role: "CAISSIER" | "RESPONSABLE" | "ADMIN";
             seuilsRemise: components["schemas"]["SeuilsRemiseDto"];
+        };
+        PageResponseProduitApproDto: {
+            contenu: components["schemas"]["ProduitApproDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            taille: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        EnvoiDto: {
+            emailConfigure: boolean;
+        };
+        ProduitACommanderDto: {
+            /** Format: int64 */
+            id: number;
+            pid: string;
+            designation: string;
+            categorie: string;
+            /** Format: int32 */
+            stock: number;
+            /** Format: int32 */
+            stockMin: number;
+            /** Format: int32 */
+            stockMax: number | null;
+            /** Format: int32 */
+            quantiteProposee: number;
+            fournisseurs: components["schemas"]["FournisseurProduitDto"][];
+        };
+        NombreDto: {
+            /** Format: int64 */
+            produits: number;
+        };
+        SuppressionFournisseurDto: {
+            supprime: boolean;
         };
         SuppressionDto: {
             supprime: boolean;
@@ -2084,7 +2388,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ClientCommande"];
+                "application/json": components["schemas"]["FournisseurCommande"];
             };
         };
         responses: {
@@ -2094,7 +2398,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClientDto"];
+                    "application/json": components["schemas"]["FournisseurDto"];
                 };
             };
         };
@@ -2116,12 +2420,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SuppressionDto"];
+                    "application/json": components["schemas"]["SuppressionFournisseurDto"];
                 };
             };
         };
     };
     modifier_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientCommande"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDto"];
+                };
+            };
+        };
+    };
+    supprimer_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionDto"];
+                };
+            };
+        };
+    };
+    modifier_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2147,7 +2499,7 @@ export interface operations {
             };
         };
     };
-    supprimer_1: {
+    supprimer_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2164,6 +2516,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    modifier_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovisionnementCommande"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProduitApproDto"];
+                };
             };
         };
     };
@@ -2844,6 +3222,52 @@ export interface operations {
     lister_1: {
         parameters: {
             query?: {
+                inactifs?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FournisseurDto"][];
+                };
+            };
+        };
+    };
+    creer_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FournisseurCommande"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FournisseurDto"];
+                };
+            };
+        };
+    };
+    lister_2: {
+        parameters: {
+            query?: {
                 recherche?: string;
                 inactifs?: boolean;
             };
@@ -2864,7 +3288,7 @@ export interface operations {
             };
         };
     };
-    creer_2: {
+    creer_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2984,7 +3408,7 @@ export interface operations {
             };
         };
     };
-    lister_2: {
+    lister_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3004,7 +3428,7 @@ export interface operations {
             };
         };
     };
-    creer_3: {
+    creer_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3182,6 +3606,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodeSecoursDto"];
+                };
+            };
+        };
+    };
+    associer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssociationFournisseur"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssociationDto"];
+                };
+            };
+        };
+    };
+    commandes: {
+        parameters: {
+            query?: {
+                statut?: "EN_COURS" | "RECUE" | "ANNULEE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandeFournisseurDto"][];
+                };
+            };
+        };
+    };
+    envoyer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NouvelleCommandeFournisseur"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandeFournisseurDto"];
+                };
+            };
+        };
+    };
+    clore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClotureCommandeFournisseur"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandeFournisseurDto"];
                 };
             };
         };
@@ -3453,7 +3973,7 @@ export interface operations {
             };
         };
     };
-    lister_3: {
+    lister_4: {
         parameters: {
             query?: {
                 jour?: string;
@@ -3549,7 +4069,7 @@ export interface operations {
             };
         };
     };
-    lister_4: {
+    lister_5: {
         parameters: {
             query?: {
                 /** @description Zero-based page index (0..N) */
@@ -3576,7 +4096,7 @@ export interface operations {
             };
         };
     };
-    lister_5: {
+    lister_6: {
         parameters: {
             query?: {
                 jour?: string;
@@ -3752,6 +4272,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UtilisateurDto"];
+                };
+            };
+        };
+    };
+    produits: {
+        parameters: {
+            query?: {
+                recherche?: string;
+                page?: number;
+                taille?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseProduitApproDto"];
+                };
+            };
+        };
+    };
+    envoi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvoiDto"];
+                };
+            };
+        };
+    };
+    aCommander: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProduitACommanderDto"][];
+                };
+            };
+        };
+    };
+    nombreACommander: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NombreDto"];
                 };
             };
         };
